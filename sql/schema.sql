@@ -281,18 +281,27 @@ CREATE TABLE IF NOT EXISTS report (
   CONSTRAINT chk_report_status CHECK (status IN (0,1,2))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='举报与上诉';
 
--- 13. 标签字典
+-- 13. 标签字典（含用户自定义候选标签，采用次数达标后转正）
 CREATE TABLE IF NOT EXISTS tag (
   id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
-  name VARCHAR(30) NOT NULL COMMENT '标签名',
+  name VARCHAR(30) NOT NULL COMMENT '标签名（2–8 字；同一 target_type 下归一后唯一）',
   target_type VARCHAR(10) NOT NULL COMMENT 'COURSE / DISH',
+  source TINYINT NOT NULL DEFAULT 1 COMMENT '1管理员预置 2用户自定义',
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '0候选（待转正） 1正式启用 2停用 3已合并',
+  use_count INT NOT NULL DEFAULT 0 COMMENT '被采用次数：评价审核通过 +1，隐藏/删除 −1',
+  created_by BIGINT DEFAULT NULL COMMENT '创建用户（自定义标签时记录）',
+  promoted_at DATETIME DEFAULT NULL COMMENT '转正时间',
   sort INT NOT NULL DEFAULT 0 COMMENT '排序',
-  status TINYINT NOT NULL DEFAULT 1 COMMENT '1启用 0停用',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (id),
   UNIQUE KEY uk_tag (target_type, name),
+  KEY idx_tag_status (target_type, status),
+  KEY idx_tag_count (target_type, use_count),
+  CONSTRAINT fk_tag_creator FOREIGN KEY (created_by) REFERENCES `user` (id),
   CONSTRAINT chk_tag_target CHECK (target_type IN ('COURSE','DISH')),
-  CONSTRAINT chk_tag_status CHECK (status IN (0,1))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签字典';
+  CONSTRAINT chk_tag_source CHECK (source IN (1,2)),
+  CONSTRAINT chk_tag_status CHECK (status IN (0,1,2,3))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签字典（含候选标签）';
 
 -- 14. 信誉分流水
 CREATE TABLE IF NOT EXISTS credit_log (

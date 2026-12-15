@@ -328,7 +328,16 @@ textarea.input{height:120px;resize:none}
 <div class="grid g3" style="margin-top:16px">
   <div class="card pad-sm"><div class="h3">窗口 / 店铺</div><div class="small" style="margin-top:8px;line-height:2;color:var(--ink-2)">一食堂 · 一楼 12 号窗口 · 自选（窗口）<br>一食堂 · 一楼 3 号窗口 · 面食（窗口）<br>一食堂 · 一楼奶茶店 · 饮品（店铺）<br>二食堂 · 二楼麻辣烫店（店铺）<br>二食堂 · 一楼 5 号窗口 · 盖饭（窗口）</div></div>
   <div class="card pad-sm"><div class="h3">菜品</div><div class="small" style="margin-top:8px;line-height:2;color:var(--ink-2)">红烧肉 ¥12 · 一楼 12 号窗口<br>番茄炒蛋 ¥8 · 一楼 12 号窗口<br>牛肉面 ¥13 · 一楼 3 号窗口<br>珍珠奶茶 ¥8 · 一楼奶茶店<br>自选麻辣烫 ¥15 · 二楼麻辣烫店</div></div>
-  <div class="card pad-sm"><div class="h3">标签字典</div><div class="tags" style="margin-top:8px"><span class="tag">给分高</span><span class="tag">给分低</span><span class="tag">作业多</span><span class="tag">点名频繁</span><span class="tag">不点名</span><span class="tag">干货多</span><span class="tag hot">好吃</span><span class="tag">一般</span><span class="tag">踩雷</span><span class="tag">分量足</span><span class="tag">性价比高</span><span class="tag">偏贵</span><span class="tag">卫生好</span><span class="tag">排队久</span><span class="tag">服务好</span><span class="tag">太咸</span></div></div>
+  <div class="card pad-sm"><div class="h3">标签字典</div><div class="tags" style="margin-top:8px"><span class="tag">给分高</span><span class="tag">给分低</span><span class="tag">作业多</span><span class="tag">点名频繁</span><span class="tag">不点名</span><span class="tag">干货多</span><span class="tag hot">好吃</span><span class="tag">一般</span><span class="tag">踩雷</span><span class="tag">分量足</span><span class="tag">性价比高</span><span class="tag">偏贵</span><span class="tag">卫生好</span><span class="tag">排队久</span><span class="tag">服务好</span><span class="tag">太咸</span><span class="tag">考前划重点</span></div></div>
+</div>
+<div class="card pad-sm" style="margin-top:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div class="h3">候选标签（用户自定义，待转正）</div><span class="small muted">采用阈值 5 次 · 归一后同名自动累加</span></div>
+  <table class="table" style="margin-top:8px"><tr><th>标签</th><th>类型</th><th>采用次数</th><th>创建人</th><th>状态</th><th>操作</th></tr>
+    <tr><td><b>讲课快</b></td><td><span class="badge">课程</span></td><td class="tnum">3 / 5</td><td>小林</td><td><span class="status wait">候选中</span></td><td class="small"><a class="link">转正</a> · <a class="link">合并</a> · <a class="link" style="color:var(--bad)">驳回</a></td></tr>
+    <tr style="background:#FBFAF6"><td><b>冰太多</b></td><td><span class="badge accent">菜品</span></td><td class="tnum">5 / 5</td><td>小张</td><td><span class="status ok">待转正</span></td><td class="small"><a class="link">转正</a> · <a class="link">合并</a> · <a class="link" style="color:var(--bad)">驳回</a></td></tr>
+    <tr><td><b>考前划重点</b></td><td><span class="badge">课程</span></td><td class="tnum">2 / 5</td><td>小明</td><td><span class="status wait">候选中</span></td><td class="small"><a class="link">转正</a> · <a class="link">合并</a> · <a class="link" style="color:var(--bad)">驳回</a></td></tr>
+  </table>
+  <div class="small muted" style="margin-top:8px">候选标签只展示在评价上，不计入榜单；转正后进入字典与榜单聚合；合并会批量替换历史评价中的标签名并写操作日志。</div>
 </div></main></div>
 <div class="footer"><span>校园避雷针 · 原型 V2 · 页面 16</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
 </section><section class="screen" id="p17">

@@ -11,19 +11,19 @@ SET NAMES utf8mb4;
 
 -- 1. 用户
 INSERT INTO `user` (id, username, password_hash, salt, nickname, role_code, student_no, college, major, grade, teacher_id, vendor_id, verify_status, credit_score, status) VALUES
-(1, 'admin', 'wpNn6PjeKCvvagN12RdcPZ5I5pvSb9vfgC4M4BxTkwc=', 'HCpQaDVwo6HFbZKgI77wvQ==', '管理员', 'ADMIN', NULL, NULL, NULL, NULL, NULL, NULL, 1, 100, 1),
-(2, 'reviewer', 'b4fdylIppSFSJ1pMi4qTfrnYH4s59s7MVJIBAmwtg8c=', 'JKuNm3AOfQ9D2C5eXloXgQ==', '审核员小周', 'REVIEWER', NULL, NULL, NULL, NULL, NULL, NULL, 1, 100, 1),
-(3, 'xiaoming', 'At9aagegEafXSW2Ue/uFApdev0E0N9XB+R8+jQrGFQk=', 'eBEejbtcmZvEixvAH59A9Q==', '小明', 'STUDENT', '2024010101', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 100, 1),
-(4, 'xiaohong', 'NQAKK/uGGd1XwiGIDa5wCHgu2FdZD+52pAhv8xdGY48=', '/hgwBWTgr3zfKAlKQkUHHA==', '小红', 'STUDENT', '2024010102', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 55, 1),
-(5, 'xiaogang', 'WjV6DJj59HM8duYH9R1Ob+yiEJIT5vKGbscAprYdSwI=', 'MficEpd/RS9eqEZVYlzGUQ==', '小刚', 'STUDENT', '2024010103', '外国语学院', '英语', '2024级', NULL, NULL, 1, 30, 1),
-(6, 'teacher01', 'ZTet9Ohd+hTHnFpcfKxCQ5bnBqz6fnRBLAYM1nplm5s=', 'UyIUcBiiaHk0DyePe6Frmg==', '张老师', 'TEACHER', 'T1001', '计算机学院', '计算机科学与技术教研室', NULL, 1, NULL, 1, 100, 1),
-(7, 'merchant01', 'fQEWtMYHomOq+9qCGvaeDA5iehJLJ8hPILb1DERWVBg=', '3sVIOJSsw3xH+Fbhpb9MjA==', '奶茶店王姐', 'MERCHANT', NULL, '一食堂', '奶茶店', NULL, NULL, 3, 1, 100, 1),
-(8, 'xiaoli', 'uLuzLcO+QsrJat4RyznQmaPvvJXKAV95OJkzmsFnRvU=', 'BMtVHfTCl+nwtwyfuMonRQ==', '小丽', 'STUDENT', '2024010104', '数学学院', '数学与应用数学', '2024级', NULL, NULL, 1, 88, 1),
-(9, 'xiaozhang', '3KaQ4oBrHVbwmswEjgXFZaAPcnZk/fIZJ1xjsPV7fH4=', '521n6XvF37KDBTA2DeBd2g==', '小张', 'STUDENT', '2024010105', '计算机学院', '计算机科学与技术', '2024级', NULL, NULL, 1, 95, 1),
-(10, 'xiaowang', 'beE/WsPUP4ir3wC76KM/wwTjv/YB8hi03f7fLJuchc4=', 'cgLw70UQEgCvfhuNB+Q1cw==', '小王', 'STUDENT', '2024010106', '外国语学院', '英语', '2024级', NULL, NULL, 1, 72, 1),
-(11, 'xiaochen', 'w9FKYe0s4kQTs6J0OTEM21xT7yPiwz3mR8uxh2OIE+A=', 'SzNvusxed1O8Nk946B+O0g==', '小陈', 'STUDENT', '2024010107', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 81, 1),
-(12, 'xiaolin', '+q6p+zk+jhGTOhblkw6y7Xz/Z8sQiWq+30R0KHG1DTI=', 'xEh/w1yS4N3lg0Ex8SFr/g==', '小林', 'STUDENT', '2024010108', '数学学院', '统计学', '2024级', NULL, NULL, 1, 64, 1),
-(13, 'teacher02', '3P75Zn8/97B2cgejhEdnoW9ha43TlhaePhfdDxMq7fA=', '0rhEwiRfYBRss3M9suWwQw==', '李老师（待审核）', 'TEACHER', 'T1002', '外国语学院', '大学英语教研室', NULL, NULL, NULL, 0, 100, 1);
+(1, 'admin', 'ePXnO0Lh/Nz3VZSFTljClKV5Kz5SFXbZampJHQG+ePo=', 'uPiXmBKcsJlo4+QKu5y0mw==', '管理员', 'ADMIN', NULL, NULL, NULL, NULL, NULL, NULL, 1, 100, 1),
+(2, 'reviewer', 'fSzs6x8annhNAix5iP5sHQFO9AmivkEy2MMT5eYq+KU=', 'dbDsvfY/3krGoHsPfIqOGw==', '审核员小周', 'REVIEWER', NULL, NULL, NULL, NULL, NULL, NULL, 1, 100, 1),
+(3, 'xiaoming', 'swfA/G/Wv33UBcWPUnsuLW6R3LwCbWmJ2SrX/VHCQqo=', '/IaBNi+GXzEBbEpHu1Blpg==', '小明', 'STUDENT', '2024010101', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 100, 1),
+(4, 'xiaohong', 'kNsSSKoAZ1AAEN9gdLOiCHWp81srHykCLMzUnJQ9YtM=', 'rYIbm3Fqda9o0vXRr3bu3g==', '小红', 'STUDENT', '2024010102', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 55, 1),
+(5, 'xiaogang', 'ch/T/RWNfIi31+Vg+od/smQ3IEbP8tiu0PAXa1lUC70=', 'CTnpkc9sfPOLI4C9dc7inA==', '小刚', 'STUDENT', '2024010103', '外国语学院', '英语', '2024级', NULL, NULL, 1, 30, 1),
+(6, 'teacher01', '1UvhoHeOkcsoxSzyuZFYhB7zSwZZJnupf/xA8WkqWDk=', 'DykZIlVkfqr17nmqKq5UfQ==', '张老师', 'TEACHER', 'T1001', '计算机学院', '计算机科学与技术教研室', NULL, 1, NULL, 1, 100, 1),
+(7, 'merchant01', 'TfGJXaO6UFufDziKWTtcdHq+S+90xTsRXgY0RI+1sqg=', 'G3uSPzm4OfZwJXEzlMvTiQ==', '奶茶店王姐', 'MERCHANT', NULL, '一食堂', '奶茶店', NULL, NULL, 3, 1, 100, 1),
+(8, 'xiaoli', 'vesHQnp4kNpllx1tVTGzaDHBYR3MNcYhZL3cUOa9FHw=', '6tB1sO1LTU5wSbdWvSLuQA==', '小丽', 'STUDENT', '2024010104', '数学学院', '数学与应用数学', '2024级', NULL, NULL, 1, 88, 1),
+(9, 'xiaozhang', 'TvIreod1M9AxuYkYCZPsbM4xyrwMx1+YFyr3J5ASays=', 'zj1YuUdbT29QyYqLgT3rgQ==', '小张', 'STUDENT', '2024010105', '计算机学院', '计算机科学与技术', '2024级', NULL, NULL, 1, 95, 1),
+(10, 'xiaowang', 't66GJ7gbu/U5bExNV94Xy5PtF/HHYhaaI3RMn4nNkkc=', 'cYcB0qI9MiiWObnRil89+g==', '小王', 'STUDENT', '2024010106', '外国语学院', '英语', '2024级', NULL, NULL, 1, 72, 1),
+(11, 'xiaochen', 'Zla8KCt16F9T42lKtBzFizgW+btrW+LN/FbuTe5qKyA=', 'P9Uny0jViAJxJdiD5hIdTg==', '小陈', 'STUDENT', '2024010107', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 81, 1),
+(12, 'xiaolin', 'kcpD+DFi6vNAY1B/tML04fvqJsHNsGKJfeWsrs/FFS8=', 'mG66K9xRIUneO9Foofl0MA==', '小林', 'STUDENT', '2024010108', '数学学院', '统计学', '2024级', NULL, NULL, 1, 64, 1),
+(13, 'teacher02', 'pJIkCg+L4NhE4ezZaaWDYQm9i93cWURch18PoWLsZ3A=', 'N2H9+J0VKpaAh8OaInjpNw==', '李老师（待审核）', 'TEACHER', 'T1002', '外国语学院', '大学英语教研室', NULL, NULL, NULL, 0, 100, 1);
 
 -- 2. 教师档案
 INSERT INTO teacher (id, name, title, college, description, status) VALUES
@@ -63,28 +63,31 @@ INSERT INTO dish (id, vendor_id, name, price, category, description, status) VAL
 (7, 4, '自选麻辣烫', 15.0, '麻辣烫', '自选称重，微辣默认。', 1),
 (8, 5, '鸡腿饭', 14.0, '盖饭', '卤鸡腿配时蔬。', 1);
 
--- 7. 标签字典
-INSERT INTO tag (id, name, target_type, sort, status) VALUES
-(1, '给分高', 'COURSE', 1, 1),
-(2, '给分低', 'COURSE', 2, 1),
-(3, '作业多', 'COURSE', 3, 1),
-(4, '作业少', 'COURSE', 4, 1),
-(5, '点名频繁', 'COURSE', 5, 1),
-(6, '不点名', 'COURSE', 6, 1),
-(7, '干货多', 'COURSE', 7, 1),
-(8, '挂科难', 'COURSE', 8, 1),
-(9, '有趣', 'COURSE', 9, 1),
-(10, '好吃', 'DISH', 10, 1),
-(11, '一般', 'DISH', 11, 1),
-(12, '踩雷', 'DISH', 12, 1),
-(13, '分量足', 'DISH', 13, 1),
-(14, '分量少', 'DISH', 14, 1),
-(15, '性价比高', 'DISH', 15, 1),
-(16, '偏贵', 'DISH', 16, 1),
-(17, '卫生好', 'DISH', 17, 1),
-(18, '排队久', 'DISH', 18, 1),
-(19, '服务好', 'DISH', 19, 1),
-(20, '太咸', 'DISH', 20, 1);
+-- 7. 标签字典（预置 + 用户自定义候选/已转正示例）
+INSERT INTO tag (id, name, target_type, source, status, use_count, created_by, promoted_at, sort) VALUES
+(1, '给分高', 'COURSE', 1, 1, 0, NULL, NULL, 1),
+(2, '给分低', 'COURSE', 1, 1, 0, NULL, NULL, 2),
+(3, '作业多', 'COURSE', 1, 1, 0, NULL, NULL, 3),
+(4, '作业少', 'COURSE', 1, 1, 0, NULL, NULL, 4),
+(5, '点名频繁', 'COURSE', 1, 1, 0, NULL, NULL, 5),
+(6, '不点名', 'COURSE', 1, 1, 0, NULL, NULL, 6),
+(7, '干货多', 'COURSE', 1, 1, 0, NULL, NULL, 7),
+(8, '挂科难', 'COURSE', 1, 1, 0, NULL, NULL, 8),
+(9, '有趣', 'COURSE', 1, 1, 0, NULL, NULL, 9),
+(10, '好吃', 'DISH', 1, 1, 0, NULL, NULL, 10),
+(11, '一般', 'DISH', 1, 1, 0, NULL, NULL, 11),
+(12, '踩雷', 'DISH', 1, 1, 0, NULL, NULL, 12),
+(13, '分量足', 'DISH', 1, 1, 0, NULL, NULL, 13),
+(14, '分量少', 'DISH', 1, 1, 0, NULL, NULL, 14),
+(15, '性价比高', 'DISH', 1, 1, 0, NULL, NULL, 15),
+(16, '偏贵', 'DISH', 1, 1, 0, NULL, NULL, 16),
+(17, '卫生好', 'DISH', 1, 1, 0, NULL, NULL, 17),
+(18, '排队久', 'DISH', 1, 1, 0, NULL, NULL, 18),
+(19, '服务好', 'DISH', 1, 1, 0, NULL, NULL, 19),
+(20, '太咸', 'DISH', 1, 1, 0, NULL, NULL, 20),
+(21, '讲课快', 'COURSE', 2, 0, 3, 12, NULL, 100),
+(22, '考前划重点', 'COURSE', 2, 1, 6, 3, '2026-12-12 10:00:00', 101),
+(23, '冰太多', 'DISH', 2, 0, 5, 9, NULL, 200);
 
 -- 8. 购买凭证（0待核实 1已通过 2已驳回 3已撤销）
 INSERT INTO purchase_proof (id, user_id, target_type, target_id, proof_no, consume_date, amount, proof_image, remark, status, reject_reason, handled_by, handle_time) VALUES

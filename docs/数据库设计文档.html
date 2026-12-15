@@ -53,7 +53,7 @@ code{background:#f1f5f9;padding:1px 4px;border-radius:4px}</style></head><body>
 <tr><td>10</td><td>追评/回复 REVIEW_REPLY</td><td>评价下的追评（≤2 次），需审核。</td></tr>
 <tr><td>11</td><td>点赞 REVIEW_LIKE</td><td>登录用户对已发布评价点赞（一人一次，可取消）。</td></tr>
 <tr><td>12</td><td>举报与上诉 REPORT</td><td>biz_type 区分举报/上诉；含材料截图、处理状态与结果。</td></tr>
-<tr><td>13</td><td>标签 TAG</td><td>课程/菜品预置标签字典。</td></tr>
+<tr><td>13</td><td>标签 TAG</td><td>课程/菜品标签字典：管理员预置 + 用户自定义候选标签；候选标签采用次数达到阈值（默认 5 次）后由管理员转正。</td></tr>
 <tr><td>14</td><td>信誉分流水 CREDIT_LOG</td><td>每次加分/扣分记录（变动值、余额、原因、关联业务）。</td></tr>
 <tr><td>15</td><td>操作日志 OPERATION_LOG</td><td>关键操作审计：操作人、动作、对象、IP、时间。</td></tr>
 </table>
@@ -263,14 +263,19 @@ code{background:#f1f5f9;padding:1px 4px;border-radius:4px}</style></head><body>
 <tr><td><code>result</code></td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>处理结果说明</td></tr>
 <tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>提交时间</td></tr>
 </table>
-<h3>3.13 tag（标签字典）</h3>
-<p class="small">课程/菜品预置标签；评价里用逗号分隔保存名称。</p>
+<h3>3.13 tag（标签字典（含候选标签））</h3>
+<p class="small">课程/菜品标签字典：管理员预置 + 用户自定义候选；采用次数达标后转正；评价内以逗号分隔保存名称。</p>
 <table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
 <tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
-<tr><td><code>name</code></td><td>VARCHAR(30)</td><td>否</td><td></td><td>标签名（与 target_type 联合唯一）</td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(30)</td><td>否</td><td></td><td>标签名（2–8 字；与 target_type 联合唯一，归一后去重）</td></tr>
 <tr><td><code>target_type</code></td><td>VARCHAR(10)</td><td>否</td><td></td><td>COURSE / DISH</td></tr>
+<tr><td><code>source</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1 管理员预置 / 2 用户自定义</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>0 候选（待转正）/ 1 正式启用 / 2 停用 / 3 已合并</td></tr>
+<tr><td><code>use_count</code></td><td>INT</td><td>否</td><td>0</td><td>被采用次数：评价审核通过 +1，隐藏/删除 −1</td></tr>
+<tr><td><code>created_by</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>创建用户（自定义标签；FK user.id）</td></tr>
+<tr><td><code>promoted_at</code></td><td>DATETIME</td><td>是</td><td>NULL</td><td>转正时间</td></tr>
 <tr><td><code>sort</code></td><td>INT</td><td>否</td><td>0</td><td>排序</td></tr>
-<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1启用 0停用</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
 </table>
 <h3>3.14 credit_log（信誉分流水）</h3>
 <p class="small">每次信誉分变动一条记录（系统自动或管理员操作）。</p>
@@ -314,6 +319,7 @@ code{background:#f1f5f9;padding:1px 4px;border-radius:4px}</style></head><body>
 <tr><td>review_reply.status</td><td>0 待审核 / 1 已发布 / 2 已驳回 / 3 已隐藏</td></tr>
 <tr><td>report.biz_type / status</td><td>REPORT 举报、APPEAL 上诉；0 待处理 / 1 成立 / 2 不成立</td></tr>
 <tr><td>user.role_code / verify_status / status</td><td>STUDENT/TEACHER/MERCHANT/REVIEWER/ADMIN；0 待审核 / 1 已通过 / 2 已驳回；1 正常 / 0 停用</td></tr>
+<tr><td>tag.source / status</td><td>source：1 预置 / 2 用户自定义；status：0 候选 / 1 正式 / 2 停用 / 3 已合并；`use_count ≥ 5` 标记为待转正</td></tr>
 <tr><td>vendor.vendor_type</td><td>1 独立窗口 / 2 店铺（都归属 canteen）</td></tr>
 </table>
 <h3>4.3 脱敏与隐私字段</h3>
