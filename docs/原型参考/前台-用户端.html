@@ -1,0 +1,693 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>前台 · 用户端（12 页）</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#F6F4EF; --surface:#FFFFFF; --ink:#1B1917; --ink-2:#3B3733; --muted:#7D766C;
+  --line:#E7E2D9; --line-strong:#D8D1C5;
+  --brand:#2E2AD4; --brand-ink:#1D1A8F; --brand-soft:#EEEDFF;
+  --accent:#E85D2A; --accent-soft:#FDF0E9;
+  --good:#0F7B52; --good-soft:#E9F5EF;
+  --warn:#B45309; --warn-soft:#FDF4E3;
+  --bad:#BE123C; --bad-soft:#FDECEF;
+  --r:18px; --r-sm:12px;
+  --shadow:0 1px 1px rgba(27,25,23,.03),0 16px 40px rgba(27,25,23,.06);
+  --max:1120px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:14px/1.65 "PingFang SC","Microsoft YaHei UI","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.font-display{font-family:"Songti SC","STSong","Noto Serif SC",serif}
+.tnum{font-variant-numeric:tabular-nums}
+.demo{position:sticky;top:0;z-index:99;background:#1B1917;color:#CFC8BD;font-size:12px;padding:9px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.demo b{color:#fff;font-size:12.5px;letter-spacing:.3px}
+.demo .links{display:flex;gap:4px;flex-wrap:wrap}
+.demo .links a{padding:3px 8px;border-radius:7px;color:#B7AFA3}
+.demo .links a:hover{background:#2B2723;color:#fff}
+.screen{width:1280px;margin:28px auto;background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(27,25,23,.10);position:relative}
+.screen-tag{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:12px 26px;font-size:12px;color:var(--muted)}
+.screen-tag b{color:var(--ink);font-size:13px;letter-spacing:.2px}
+.screen-tag .num{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-right:9px;vertical-align:middle}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 32px}
+/* header */
+.site-head{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:38px;z-index:20}
+.site-head .inner{max-width:var(--max);margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:30px}
+.brand{display:flex;align-items:center;gap:10px;min-width:190px}
+.mark{width:34px;height:34px;border-radius:11px;background:var(--ink);display:flex;align-items:center;justify-content:center;color:#fff}
+.brand-name{font-weight:800;font-size:16px;letter-spacing:.3px}
+.brand-sub{display:block;font-size:9px;letter-spacing:2.2px;color:var(--muted);font-weight:600;margin-top:1px}
+.nav{display:flex;gap:2px}
+.nav a{padding:8px 13px;border-radius:9px;font-size:13.5px;color:var(--ink-2)}
+.nav a.active{background:var(--brand-soft);color:var(--brand-ink);font-weight:700}
+.nav a:hover{background:#F4F1EB}
+.hsearch{margin-left:auto;display:flex;align-items:center;gap:8px;background:#F4F1EA;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:260px;color:var(--muted);font-size:12.5px}
+.hsearch kbd{margin-left:auto;font-size:10px;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#A39B8F}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.avatar.soft{background:var(--accent-soft);color:var(--accent)}
+/* type & bits */
+.eyebrow{font-size:11px;letter-spacing:2.4px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.h1{font-size:46px;line-height:1.16;letter-spacing:-.5px;font-weight:800}
+.h2{font-size:26px;line-height:1.25;letter-spacing:-.2px;font-weight:800}
+.h3{font-size:17px;font-weight:800;letter-spacing:-.1px}
+.small{font-size:12px}.muted{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--brand-soft);color:var(--brand-ink)}
+.badge.good{background:var(--good-soft);color:var(--good)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.neutral{background:#F1EEE7;color:#6B645A}
+.badge.accent{background:var(--accent-soft);color:var(--accent)}
+.dotline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dotline::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;border:1px solid transparent;padding:9px 16px;font-size:13px;font-weight:700;background:var(--ink);color:#fff}
+.btn.ghost{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+.btn.brand{background:var(--brand);box-shadow:0 8px 20px rgba(46,42,212,.18)}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+.btn.block{width:100%}
+.link{color:var(--brand-ink);font-weight:700;font-size:12.5px}
+/* surface */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:22px 24px}
+.pad-sm{padding:16px 18px}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.main-rail{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:24px;align-items:start}
+.rail{position:sticky;top:92px;display:grid;gap:16px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) 420px;gap:28px;padding:44px 0 34px;align-items:stretch}
+.hero-copy{padding:20px 4px}
+.hero .display{font-size:54px;line-height:1.12;font-weight:700;letter-spacing:-1px;margin:18px 0 14px}
+.hero .display em{font-style:normal;color:var(--accent);position:relative}
+.hero .display em::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:10px;background:var(--accent-soft);z-index:-1}
+.hero p.lead{color:var(--ink-2);font-size:15px;max-width:520px}
+.searchbox{margin:26px 0 14px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line-strong);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.searchbox input{border:0;outline:0;flex:1;font:inherit;color:var(--ink);background:transparent}
+.searchbox .key{background:#F6F3EC;border:1px solid var(--line);border-radius:7px;padding:3px 7px;font-size:11px;color:var(--muted)}
+.hero-meta{display:flex;gap:22px;color:var(--muted);font-size:12px;margin-top:16px}
+.hero-meta b{color:var(--ink);font-size:16px;margin-right:4px}
+.hero-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.rank-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.rank-item:last-child{border:0}
+.rank-no{width:24px;font-size:13px;font-weight:800;color:#B9B0A2;text-align:center}
+.rank-no.top{color:var(--accent)}
+.rank-body{flex:1;min-width:0}
+.rank-body b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-body span{font-size:11.5px;color:var(--muted)}
+.rank-score{font-weight:800;font-size:15px;color:var(--brand-ink)}
+/* section head */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:34px 0 16px}
+.sec-head .h2{margin-top:4px}
+/* course card */
+.course-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;transition:.18s}
+.course-card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.cc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.cc-top h3{font-size:17px;font-weight:800}
+.cc-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.cc-score{text-align:right}
+.score-big{font-size:26px;font-weight:800;letter-spacing:-.5px;color:var(--ink)}
+.score-small{font-size:10.5px;color:var(--muted)}
+.bars{display:grid;gap:7px}
+.bar{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}
+.bar span:first-child{width:48px;flex:none}
+.bar .track{flex:1;height:6px;background:#F0ECE4;border-radius:99px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.thumb{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:"Songti SC","STSong",serif;font-size:26px;font-weight:700;color:#fff;flex:none}
+.thumb.peach{background:linear-gradient(140deg,#F0A17E,#E85D2A)}
+.thumb.matcha{background:linear-gradient(140deg,#94B49F,#4F7C5D)}
+.thumb.milk{background:linear-gradient(140deg,#E7CBB3,#C69C7B)}
+.thumb.ink{background:linear-gradient(140deg,#4B4A6B,#23223B)}
+.thumb.oat{background:linear-gradient(140deg,#D8C3A5,#A98E6B)}
+.thumb.rose{background:linear-gradient(140deg,#E7B4B4,#C8697C)}
+/* review */
+.review{padding:18px 0;border-top:1px solid var(--line)}
+.review:first-of-type{border-top:0}
+.r-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.r-av{width:32px;height:32px;border-radius:50%;background:#F0ECE4;color:#6B645A;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.r-name{font-size:13px;font-weight:700}
+.r-meta{font-size:11px;color:var(--muted)}
+.stars{color:var(--accent);letter-spacing:1.5px;font-size:12px;white-space:nowrap}
+.stars .off{color:#E3DDD2}
+.r-body{font-size:13.5px;color:var(--ink-2);margin:7px 0 8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:#F7F4EE;color:#6B645A;border:1px solid #EEE9E0}
+.tag.hot{background:var(--accent-soft);color:var(--accent);border-color:#F6DCCE}
+.tools{display:flex;gap:16px;font-size:11.5px;color:var(--muted);margin-top:9px}
+.tools a:hover{color:var(--ink)}
+.pin{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:5px}
+.quote{border-left:2px solid var(--line-strong);padding-left:12px;margin-top:8px;font-size:12px;color:var(--muted)}
+/* list rows */
+.row{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row b{font-size:14px}
+.row .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.price{font-size:15px;font-weight:800}
+/* forms */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.input{width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+textarea.input{height:120px;resize:none}
+.select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237D766C' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.upload{border:1.5px dashed #CFC7B9;border-radius:12px;background:#FBFAF7;padding:26px;text-align:center;color:var(--muted);font-size:12px}
+.upload b{color:var(--ink);font-size:13px}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice .opt{padding:7px 12px;border:1px solid var(--line-strong);border-radius:9px;font-size:12.5px;background:#fff;color:var(--ink-2);cursor:pointer}
+.choice .opt.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+/* steps */
+.steps{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px}
+.steps .s{padding:4px 10px;border-radius:99px;background:#F4F0E9;color:var(--muted)}
+.steps .s.on{background:var(--ink);color:#fff}
+.steps .s.done{background:var(--good-soft);color:var(--good)}
+/* table */
+.table{width:100%;border-collapse:collapse;font-size:12.5px}
+.table th{text-align:left;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+.table td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table tr:hover td{background:#FBFAF6}
+.right{text-align:right}
+/* profile */
+.profile-hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;gap:22px;align-items:center;box-shadow:var(--shadow)}
+.p-avatar{width:76px;height:76px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;flex:none}
+.creditbar{height:8px;background:#F0ECE4;border-radius:99px;overflow:hidden;margin-top:8px}
+.creditbar i{display:block;height:100%;background:var(--good);border-radius:99px}
+/* login */
+.auth{min-height:640px;display:grid;grid-template-columns:1fr 1fr;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);margin:44px 0}
+.auth-side{background:#1B1917;color:#F6F4EF;padding:50px 44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-side::after{content:"";position:absolute;right:-90px;bottom:-90px;width:280px;height:280px;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.auth-side .mark{background:rgba(255,255,255,.1)}
+.auth-side .display{font-size:40px;line-height:1.2;margin:30px 0 14px;letter-spacing:-.5px}
+.auth-side p{color:#B7AFA3;font-size:13px;max-width:330px}
+.auth-points{display:grid;gap:12px;margin-top:28px}
+.auth-points div{display:flex;gap:10px;font-size:12.5px;color:#D8D1C5}
+.auth-form{padding:38px 44px}
+.tabs2{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabs2 span{padding:10px 0;font-size:13px;color:var(--muted);border-bottom:2px solid transparent}
+.tabs2 span.on{color:var(--ink);border-color:var(--ink);font-weight:800}
+/* rank page */
+.rank-row{display:flex;align-items:center;gap:18px;padding:18px 4px;border-top:1px solid var(--line)}
+.rank-row:first-child{border-top:0}
+.rank-pos{font-size:22px;font-weight:800;width:42px;color:#C9C0B2;font-family:"Songti SC",serif}
+.rank-pos.top{color:var(--accent)}
+.rank-main{flex:1}
+.rank-main b{font-size:14.5px}
+.rank-side{text-align:right}
+.formula{background:#FBF8F2;border:1px solid #EDE6D9;border-radius:12px;padding:13px 15px;font-size:11.5px;color:#6B645A;line-height:1.7}
+/* admin */
+.admin-bar{background:#fff;border-bottom:1px solid var(--line);padding:0 26px;height:62px;display:flex;align-items:center;gap:18px}
+.admin-bar .brand{min-width:auto}
+.admin-bar .crumb{font-size:12px;color:var(--muted)}
+.admin-bar .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted)}
+.admin-shell{display:flex;min-height:760px}
+.side{width:216px;padding:18px 12px;border-right:1px solid var(--line);background:#FBFAF7;flex:none;display:flex;flex-direction:column}
+.side .group{font-size:9.5px;letter-spacing:2px;color:#A79E90;font-weight:800;padding:14px 10px 6px}
+.side a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;font-size:13px;color:#4B463F;margin-bottom:2px}
+.side a.on{background:var(--ink);color:#fff;font-weight:700}
+.side a .soon{margin-left:auto;font-size:9px;background:#EFEBE3;color:#8B8377;border-radius:5px;padding:1px 5px}
+.side .spacer{flex:1}
+.admin-main{flex:1;padding:26px 30px;min-width:0}
+.admin-title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+.admin-title h1{font-size:24px;letter-spacing:-.3px}
+.admin-title p{font-size:12px;color:var(--muted);margin-top:4px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi .l{font-size:11px;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.kpi .n{font-size:26px;font-weight:800;letter-spacing:-.5px;margin:6px 0 2px}
+.kpi .d{font-size:11.5px;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:14px;height:150px;padding-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:10.5px;color:var(--muted)}
+.chart .col i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#DDD8FF}
+.chart .col.alt i{background:var(--brand)}
+.side-note{margin:8px 10px 0;padding:12px;border:1px dashed #D8D1C5;border-radius:10px;font-size:11px;color:var(--muted)}
+.side-note b{display:block;color:var(--ink);font-size:11.5px;margin-bottom:3px}
+.toast{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.toast:last-child{border:0}
+.toast .t{flex:1}
+.status{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.status.wait{background:var(--warn-soft);color:var(--warn)}
+.status.ok{background:var(--good-soft);color:var(--good)}
+.status.no{background:var(--bad-soft);color:var(--bad)}
+.status.draft{background:#F1EEE7;color:#6B645A}
+.note{background:#FBF8F2;border:1px solid #EEE7DA;border-radius:10px;padding:12px 14px;font-size:11.5px;color:#6B645A;line-height:1.7}
+.imgph{border-radius:12px;background:#F4F0E9;border:1px dashed #D8D1C5;height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#A79E90;font-size:11.5px}
+.footer{padding:22px 32px 28px;font-size:11px;color:#A79E90;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="demo"><b>校园避雷针 · 原型 V2</b><span>前台 · 用户端（12 页）</span><div class="links"><a href="#p01">01 首页</a><a href="#p02">02 登录 / 注册与校园</a><a href="#p03">03 课程列表</a><a href="#p04">04 课程详情</a><a href="#p05">05 食堂列表</a><a href="#p06">06 食堂详情（窗口 / </a><a href="#p07">07 窗口 / 店铺详情</a><a href="#p08">08 菜品详情</a><a href="#p09">09 提交购买凭证</a><a href="#p10">10 发布评价 / 追评</a><a href="#p11">11 榜单 · 好评榜 /</a><a href="#p12">12 个人中心</a></div></div>
+<section class="screen" id="p01">
+<div class="screen-tag"><b><span class="num">01</span>首页</b><span>游客 / 学生 · 公开浏览；登录后可评论</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="active">发现</a><a class="">课程</a><a class="">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">真实凭证 · 学生评分 · 校园共治</div>
+    <h1 class="display font-display">选课之前，<br><em>先看真话。</em></h1>
+    <p class="lead">课程和食堂的评价，只来自真正上过课、买过单的同学。每个分数都可追溯，每条避雷都有据可查。</p>
+    <div class="searchbox"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7D766C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="搜索课程、老师、窗口、店铺或菜品"><span class="key">⌘K</span></div>
+    <div class="hero-meta"><span><b class="tnum">128</b> 门课程</span><span><b class="tnum">96</b> 个窗口 / 店铺 / 菜品</span><span><b class="tnum">1,204</b> 条已核实评价</span></div>
+  </div>
+  <aside class="hero-side">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="eyebrow">本周红榜</span><span class="small muted">周一更新</span></div>
+    <div class="rank-item"><span class="rank-no top">01</span><div class="rank-body"><b>数据结构 · 张伟</b><span>计算机学院 · 12 条评价</span></div><span class="rank-score tnum">4.62</span></div>
+    <div class="rank-item"><span class="rank-no top">02</span><div class="rank-body"><b>红烧肉 · 一食堂 12 号窗口</b><span>¥12 · 5 条评价</span></div><span class="rank-score tnum">4.55</span></div>
+    <div class="rank-item"><span class="rank-no top">03</span><div class="rank-body"><b>珍珠奶茶 · 一食堂奶茶店</b><span>¥8 · 5 条评价</span></div><span class="rank-score tnum">4.28</span></div>
+    <div class="rank-item"><span class="rank-no">04</span><div class="rank-body"><b>高等数学 · 王强</b><span>数学学院 · 5 条评价</span></div><span class="rank-score tnum">4.02</span></div>
+    <a class="link" style="display:inline-block;margin-top:12px">查看完整榜单 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+  </aside>
+</div>
+
+<div class="sec-head"><div><div class="eyebrow">COURSES</div><div class="h2">课程避雷，先看这周</div></div><a class="link">全部课程 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
+<div class="grid g2">
+  <a class="course-card"><div class="cc-top"><div><h3>数据结构</h3><div class="cc-meta">CS101 · 张伟（教授）· 计算机学院 · 3.0 学分</div></div><div class="cc-score"><div class="score-big tnum">4.62</div><div class="score-small">12 条学生评价</div></div></div><div class="tags"><span class="tag hot">给分高</span><span class="tag hot">干货多</span><span class="tag">作业多</span></div><div class="bars"><div class="bar"><span>给分</span><span class="track"><i style="width:88%"></i></span><span class="tnum">4.4</span></div><div class="bar"><span>作业量</span><span class="track"><i style="width:64%"></i></span><span class="tnum">3.2</span></div></div></a>
+  <a class="course-card"><div class="cc-top"><div><h3>高等数学</h3><div class="cc-meta">MA101 · 王强（讲师）· 数学学院 · 4.0 学分</div></div><div class="cc-score"><div class="score-big tnum">4.02</div><div class="score-small">5 条学生评价</div></div></div><div class="tags"><span class="tag hot">作业多</span><span class="tag">不点名</span></div><div class="bars"><div class="bar"><span>给分</span><span class="track"><i style="width:76%"></i></span><span class="tnum">3.8</span></div><div class="bar"><span>收获</span><span class="track"><i style="width:84%"></i></span><span class="tnum">4.2</span></div></div></a>
+</div>
+
+<div class="sec-head"><div><div class="eyebrow">CANTEEN</div><div class="h2">今天吃什么，先看窗口</div></div><a class="link">全部食堂 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
+<div class="grid g3">
+  <a class="card pad-sm"><div style="display:flex;gap:14px;align-items:center"><div class="thumb peach">红</div><div><b>红烧肉</b><div class="small muted">一食堂 · 12 号窗口 · ¥12</div><div class="stars" style="margin-top:4px">★★★★★ <span class="small muted tnum">4.55</span></div></div></div></a>
+  <a class="card pad-sm"><div style="display:flex;gap:14px;align-items:center"><div class="thumb milk">奶</div><div><b>珍珠奶茶</b><div class="small muted">一食堂 · 一楼奶茶店 · ¥8</div><div class="stars" style="margin-top:4px">★★★★★ <span class="small muted tnum">4.60</span></div></div></div></a>
+  <a class="card pad-sm"><div style="display:flex;gap:14px;align-items:center"><div class="thumb matcha">面</div><div><b>牛肉面</b><div class="small muted">一食堂 · 3 号窗口 · ¥13</div><div class="stars" style="margin-top:4px">★★★★<span style="color:#E3DDD2">★</span> <span class="small muted tnum">4.10</span></div></div></div></a>
+</div>
+
+<div class="sec-head"><div><div class="eyebrow">TRUST</div><div class="h2">这里的评价，为什么可信</div></div></div>
+<div class="grid g3">
+  <div class="card pad"><div class="badge good"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg> 凭证核实</div><div class="h3" style="margin:12px 0 6px">先证明，再评价</div><p class="small muted">课程看选课记录，菜品看订单凭证，由平台审核员核实通过后才开放评价入口。</p></div>
+  <div class="card pad"><div class="badge accent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8L12 3Z"/></svg> 评分只属于学生</div><div class="h3" style="margin:12px 0 6px">老师、商家不能打分</div><p class="small muted">关联方只能在自家对象下发布无评分文字评论，评分与榜单只统计学生评价。</p></div>
+  <div class="card pad"><div class="badge warn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> 匿名有边界</div><div class="h3" style="margin:12px 0 6px">保护信息，不保护违规</div><p class="small muted">匿名仅对学生开放，对外隐藏身份；后台可追溯，违规照常扣信誉分、禁评。</p></div>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 01</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p02">
+<div class="screen-tag"><b><span class="num">02</span>登录 / 注册与校园认证</b><span>游客 · 学生自动认证；教师 / 商家需管理员审核绑定</span></div>
+<div class="wrap">
+<div class="auth">
+  <div class="auth-side">
+    <div>
+      <a class="brand" style="min-width:auto"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name" style="color:#fff">校园避雷针</span><span class="brand-sub" style="color:#A79E90">CAMPUS REVIEW</span></span></a>
+      <div class="display font-display">把真话，<br>留在校园里。</div>
+      <p>只服务本校学生、教师与商家。每条评价都来自真实凭证，每个身份都有标签与边界。</p>
+      <div class="auth-points">
+        <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg> 购买凭证核实后才能评价</div>
+        <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8L12 3Z"/></svg> 评分只属于学生，关联方只能文字评论</div>
+        <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> 匿名仅保护信息，违规照罚</div>
+      </div>
+    </div>
+    <div class="small" style="color:#8C857A">© 2026 校园避雷针 · 课程项目演示</div>
+  </div>
+  <div class="auth-form">
+    <div class="tabs2"><span class="on">登录</span><span>注册</span></div>
+    <div class="field"><label>身份</label><div class="choice"><span class="opt on">学生</span><span class="opt">教师</span><span class="opt">商家</span></div></div>
+    <div class="field"><label>账号 / 学号</label><input class="input" value="xiaoming"></div>
+    <div class="field"><label>密码</label><input class="input" type="password" value="123456"></div>
+    <div class="grid g2" style="gap:12px"><div class="field"><label>学院</label><select class="input select"><option>计算机学院</option><option>数学学院</option><option>外国语学院</option></select></div><div class="field"><label>年级</label><select class="input select"><option>2024 级</option><option>2023 级</option></select></div></div>
+    <button class="btn brand block" style="margin-top:4px">登录</button>
+    <div class="note" style="margin-top:18px">演示账号：xiaoming / 123456（学生）· teacher01（教师）· merchant01（商家）· admin（管理员）<br>教师 / 商家注册后需管理员审核绑定档案，通过前只读。</div>
+  </div>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 02</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p03">
+<div class="screen-tag"><b><span class="num">03</span>课程列表</b><span>公开 · 学院 / 教师 / 标签 / 关键词筛选</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="active">课程</a><a class="">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="sec-head" style="margin-top:24px"><div><div class="eyebrow">COURSES</div><div class="h2">按你的问题，找一门课</div></div><span class="small muted">共 128 门 · 按综合评分排序</span></div>
+<div class="card pad-sm" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px">
+  <select class="input select" style="width:140px"><option>全部学院</option><option>计算机学院</option><option>数学学院</option><option>外国语学院</option></select>
+  <select class="input select" style="width:140px"><option>全部教师</option><option>张伟</option><option>王强</option><option>李娜</option></select>
+  <div class="choice"><span class="opt on">全部</span><span class="opt">给分高</span><span class="opt">作业少</span><span class="opt">不点名</span><span class="opt">干货多</span><span class="opt">点名频繁</span></div>
+  <span class="small muted" style="margin-left:auto">排序：综合评分</span>
+</div>
+<div class="grid g2">
+  <a class="course-card"><div class="cc-top"><div><h3>数据结构</h3><div class="cc-meta">CS101 · 张伟（教授）· 计算机学院</div></div><div class="cc-score"><div class="score-big tnum">4.62</div><div class="score-small">12 条学生评价</div></div></div><p class="small muted">线性表、树、图与排序查找基础。</p><div class="tags"><span class="tag hot">给分高</span><span class="tag hot">干货多</span><span class="tag">作业多</span></div></a>
+  <a class="course-card"><div class="cc-top"><div><h3>高等数学</h3><div class="cc-meta">MA101 · 王强（讲师）· 数学学院</div></div><div class="cc-score"><div class="score-big tnum">4.02</div><div class="score-small">5 条学生评价</div></div></div><p class="small muted">极限、微分、积分与级数。</p><div class="tags"><span class="tag hot">作业多</span><span class="tag">不点名</span></div></a>
+  <a class="course-card"><div class="cc-top"><div><h3>计算机网络</h3><div class="cc-meta">CS102 · 张伟（教授）· 计算机学院</div></div><div class="cc-score"><div class="score-big tnum" style="color:#A79E90">—</div><div class="score-small">暂无评价</div></div></div><p class="small muted">TCP/IP 协议栈与网络编程基础。</p><div class="tags"><span class="tag">新开课</span></div></a>
+  <a class="course-card"><div class="cc-top"><div><h3>大学英语</h3><div class="cc-meta">EN201 · 李娜（副教授）· 外国语学院</div></div><div class="cc-score"><div class="score-big tnum" style="color:#A79E90">—</div><div class="score-small">暂无评价</div></div></div><p class="small muted">听说读写综合训练。</p><div class="tags"><span class="tag">公共课</span></div></a>
+</div>
+<div style="display:flex;justify-content:center;gap:6px;margin:26px 0 8px"><span class="btn sm">1</span><span class="btn ghost sm">2</span><span class="btn ghost sm">下一页</span></div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 03</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p04">
+<div class="screen-tag"><b><span class="num">04</span>课程详情</b><span>公开 · 四维评分 + 凭证状态 + 评价列表（置顶优先）</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="active">课程</a><a class="">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="small muted" style="padding:18px 0 0">首页 / 课程 / 数据结构</div>
+<div class="main-rail" style="padding:16px 0 24px">
+  <div>
+    <div class="card pad" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;gap:20px;align-items:flex-start">
+        <div>
+          <div class="tags" style="margin-bottom:8px"><span class="badge neutral">专业课</span><span class="badge neutral">CS101</span></div>
+          <h1 class="h1 font-display" style="font-size:34px">数据结构</h1>
+          <div class="small muted" style="margin-top:4px">张伟 · 教授 · 计算机学院 · 3.0 学分 · 2026-2027-1 学期</div>
+          <p class="small" style="margin-top:10px;color:var(--ink-2);max-width:560px">线性表、树、图与排序查找基础。每周一次课堂小测，作业在课程平台提交。</p>
+          <div class="tags" style="margin-top:12px"><span class="tag hot">给分高</span><span class="tag hot">干货多</span><span class="tag">作业多</span><span class="tag">点名频繁</span></div>
+        </div>
+        <div style="text-align:right;flex:none"><div class="score-big tnum" style="font-size:44px">4.62</div><div class="stars">★★★★★</div><div class="score-small" style="margin-top:4px">12 条已发布学生评价</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="grid g2" style="gap:6px 30px">
+        <div class="bar"><span>给分</span><span class="track"><i style="width:88%"></i></span><span class="tnum">4.4</span></div>
+        <div class="bar"><span>作业量</span><span class="track"><i style="width:64%"></i></span><span class="tnum">3.2</span></div>
+        <div class="bar"><span>点名</span><span class="track"><i style="width:58%"></i></span><span class="tnum">2.9</span></div>
+        <div class="bar"><span>收获</span><span class="track"><i style="width:92%"></i></span><span class="tnum">4.6</span></div>
+      </div>
+    </div>
+    <div class="card pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="h3">全部评价 <span class="small muted">（仅学生评价计分）</span></div><span class="small muted">置顶优先 · 最新</span></div>
+      <div class="review">
+        <div class="r-head"><span class="pin"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg> 置顶</span><div class="r-av">明</div><div><div class="r-name">小明 <span class="badge good">已核实购买</span> <span class="badge neutral">认证学生</span></div><div class="r-meta">2026-12-11 · 计算机学院 2024 级</div></div><span class="stars" style="margin-left:auto">★★★★★</span></div>
+        <div class="r-body">老师讲得很清楚，作业认真做就能拿高分，考前会划重点。</div>
+        <div class="tags"><span class="tag hot">给分高</span><span class="tag hot">干货多</span></div>
+        <div class="quote"><b>追评（小明）：</b>期末给分和平时一致，确实不压分。</div>
+        <div class="tools"><span>👍 18</span><span>💬 1 条追评</span><span>举报</span></div>
+      </div>
+      <div class="review">
+        <div class="r-head"><div class="r-av">张</div><div><div class="r-name">张老师 <span class="badge neutral">教师 · 计算机学院</span> <span class="badge neutral">关联方评论</span></div><div class="r-meta">2026-12-12</div></div><span class="pin" style="margin-left:auto"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg> 已置顶</span></div>
+        <div class="r-body">本课程每周有一次课堂小测，作业在课程平台提交，欢迎按真实体验评价。</div>
+        <div class="tools"><span>无评分 · 不计入榜单</span></div>
+      </div>
+      <div class="review">
+        <div class="r-head"><div class="r-av">丽</div><div><div class="r-name">小丽 <span class="badge good">已核实购买</span> <span class="badge neutral">认证学生</span></div><div class="r-meta">2026-12-11 · 数学学院 2024 级</div></div><span class="stars" style="margin-left:auto">★★★★<span style="color:#E3DDD2">★</span></span></div>
+        <div class="r-body">作业不多，点名偶尔，适合基础薄弱的同学。</div>
+        <div class="tags"><span class="tag">作业少</span></div>
+        <div class="tools"><span>👍 5</span><span>举报</span></div>
+      </div>
+      <div class="review">
+        <div class="r-head"><div class="r-av" style="background:#FDF0E9;color:#E85D2A">匿</div><div><div class="r-name">匿名同学 <span class="badge warn">信誉较低</span> <span class="badge good">已核实购买</span></div><div class="r-meta">2026-12-12 · 计算机学院 2024 级</div></div><span class="stars" style="margin-left:auto">★★★<span style="color:#E3DDD2">★</span><span style="color:#E3DDD2">★</span></span></div>
+        <div class="r-body">每节课都点名，早八伤不起，但确实能学到东西。</div>
+        <div class="tags"><span class="tag">点名频繁</span></div>
+        <div class="tools"><span>👍 1</span><span>举报</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="rail">
+    <div class="card pad-sm">
+      <div class="badge good"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg> 已通过</div>
+      <div class="h3" style="margin:10px 0 4px">我的凭证</div>
+      <div class="small muted">选课凭证 XK-2026-0001<br>2026-09-11 核实</div>
+      <button class="btn brand block sm" style="margin-top:12px">写评价</button>
+      <div class="small muted" style="margin-top:8px">发布后 7 天内可编辑 1 次；追评最多 2 次。</div>
+    </div>
+    <div class="card pad-sm">
+      <div class="h3">评价规则</div>
+      <div class="small" style="margin-top:8px;color:var(--ink-2);line-height:2">· 仅学生可评分（四维 1–5）<br>· 凭证核实通过才能评<br>· 先审后发，匿名可选<br>· 信誉分 &lt; 40 禁止评论</div>
+    </div>
+    <div class="card pad-sm">
+      <div class="h3">关联方评论</div>
+      <div class="small muted" style="margin-top:6px">任课教师可在本课程下发布无评分文字评论并置顶（≤3 条），不能回复评价、不能反查用户。</div>
+    </div>
+  </aside>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 04</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p05">
+<div class="screen-tag"><b><span class="num">05</span>食堂列表</b><span>公开 · 食堂 →（窗口 / 店铺）</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="">课程</a><a class="active">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="sec-head" style="margin-top:24px"><div><div class="eyebrow">CANTEEN</div><div class="h2">食堂导航</div><div class="small muted">食堂内分独立窗口与店铺，点击进入查看菜品与真实评分</div></div><div class="choice"><span class="opt on">全部校区</span><span class="opt">东区</span><span class="opt">西区</span></div></div>
+<div class="grid g2">
+  <div class="card" style="overflow:hidden">
+    <div style="padding:24px 24px 18px;background:linear-gradient(135deg,#1F3B2F,#4F7C5D);color:#fff;display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="eyebrow" style="color:#B9CDBE">EAST CAMPUS</div><h3 style="font-size:24px;margin:6px 0 2px">一食堂</h3><div class="small" style="color:#CFE0D4">东区 · 2 层 · 东区生活区</div></div>
+      <div class="thumb" style="background:rgba(255,255,255,.12);color:#fff;font-family:serif">食</div>
+    </div>
+    <div class="pad-sm">
+      <div class="dotline" style="margin-bottom:10px">窗口 2 个 · 店铺 1 家 · 菜品 6 道</div>
+      <div class="tags"><span class="tag">一楼 12 号窗口 · 自选</span><span class="tag">一楼 3 号窗口 · 面食</span><span class="tag hot">一楼奶茶店 · 店铺</span></div>
+      <button class="btn ghost sm" style="margin-top:14px">进入食堂 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div style="padding:24px 24px 18px;background:linear-gradient(135deg,#1F2A3B,#4B5D7C);color:#fff;display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="eyebrow" style="color:#BCC9DB">WEST CAMPUS</div><h3 style="font-size:24px;margin:6px 0 2px">二食堂</h3><div class="small" style="color:#CFD9E6">西区 · 2 层 · 西区生活区</div></div>
+      <div class="thumb" style="background:rgba(255,255,255,.12);color:#fff;font-family:serif">食</div>
+    </div>
+    <div class="pad-sm">
+      <div class="dotline" style="margin-bottom:10px">窗口 1 个 · 店铺 1 家 · 菜品 2 道</div>
+      <div class="tags"><span class="tag">一楼 5 号窗口 · 盖饭</span><span class="tag hot">二楼麻辣烫店 · 店铺</span></div>
+      <button class="btn ghost sm" style="margin-top:14px">进入食堂 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</div>
+<div class="note" style="margin-top:18px">同名菜品在不同窗口是两条独立记录：各自价格、各自凭证、各自评分。例如「番茄炒蛋」会分别出现在各窗口下。</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 05</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p06">
+<div class="screen-tag"><b><span class="num">06</span>食堂详情（窗口 / 店铺分区）</b><span>公开 · 窗口与店铺都在食堂里面</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="">课程</a><a class="active">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="small muted" style="padding:18px 0 0">首页 / 食堂 / 一食堂</div>
+<div class="card pad" style="margin:14px 0 20px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(120deg,#1F3B2F,#3D6650);color:#fff;border:0">
+  <div><div class="eyebrow" style="color:#B9CDBE">EAST CAMPUS · 2F</div><h1 class="h2" style="margin-top:6px">一食堂</h1><div class="small" style="color:#CFE0D4">东区生活区 · 窗口 2 个 / 店铺 1 家</div></div>
+  <div class="choice"><span class="opt on" style="background:rgba(255,255,255,.16);color:#fff;border-color:transparent">1F</span><span class="opt" style="background:transparent;color:#CFE0D4;border-color:rgba(255,255,255,.25)">2F</span></div>
+</div>
+<div class="main-rail">
+  <div>
+    <div class="card pad" style="margin-bottom:18px">
+      <div class="sec-head" style="margin:0 0 6px"><div><div class="eyebrow">WINDOWS</div><div class="h3">独立窗口</div></div><span class="small muted">一楼 · 2 个</span></div>
+      <a class="row"><div class="thumb peach">红</div><div class="grow"><b>一楼 12 号窗口</b><div class="sub">自选 · 一楼东侧 · 3 道菜</div><div class="tags" style="margin-top:6px"><span class="tag hot">分量足</span><span class="tag hot">性价比高</span></div></div><div class="right"><div class="score-big tnum" style="font-size:24px">4.55</div><div class="score-small">5 条学生评价</div></div><span class="link">进入 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+      <a class="row"><div class="thumb matcha">面</div><div class="grow"><b>一楼 3 号窗口</b><div class="sub">面食 · 一楼西侧 · 2 道菜</div><div class="tags" style="margin-top:6px"><span class="tag">暂无评价</span></div></div><div class="right"><div class="score-big tnum" style="font-size:24px;color:#B9B0A2">—</div><div class="score-small">待积累样本</div></div><span class="link">进入 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+    </div>
+    <div class="card pad">
+      <div class="sec-head" style="margin:0 0 6px"><div><div class="eyebrow">STORES</div><div class="h3">店铺</div></div><span class="small muted">一楼 · 1 家</span></div>
+      <a class="row"><div class="thumb milk">奶</div><div class="grow"><b>一楼奶茶店 <span class="badge accent">店铺</span></b><div class="sub">饮品 · 一楼扶梯旁 · 2 道菜</div><div class="tags" style="margin-top:6px"><span class="tag hot">好喝</span><span class="tag">排队久</span></div></div><div class="right"><div class="score-big tnum" style="font-size:24px">4.28</div><div class="score-small">5 条学生评价</div></div><span class="link">进入 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+    </div>
+  </div>
+  <aside class="rail">
+    <div class="card pad-sm"><div class="h3">食堂信息</div><div class="small" style="margin-top:8px;line-height:2;color:var(--ink-2)">位置：东区生活区<br>楼层：2 层<br>窗口：2 个<br>店铺：1 家</div></div>
+    <div class="card pad-sm"><div class="h3">说明</div><div class="small muted" style="margin-top:6px">窗口为独立打菜 / 面食档口，店铺为食堂内独立经营品牌。所有菜品评价均需凭证核实。</div></div>
+  </aside>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 06</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p07">
+<div class="screen-tag"><b><span class="num">07</span>窗口 / 店铺详情</b><span>公开 · 经营点聚合评分与菜品列表</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="">课程</a><a class="active">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="small muted" style="padding:18px 0 0">首页 / 食堂 / 一食堂 / 一楼奶茶店（店铺）</div>
+<div class="main-rail" style="padding:14px 0 24px">
+  <div>
+    <div class="card pad" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:16px;align-items:center"><div class="thumb milk" style="width:72px;height:72px;font-size:30px;border-radius:18px">奶</div><div><div class="tags"><span class="badge accent">店铺</span><span class="badge neutral">一食堂 · 一楼</span><span class="badge neutral">饮品</span></div><h1 class="h2" style="margin-top:6px">一楼奶茶店</h1><div class="small muted">一楼扶梯旁 · 2 道菜品</div></div></div>
+      <div class="right"><div class="score-big tnum" style="font-size:34px">4.28</div><div class="stars">★★★★<span style="color:#E3DDD2">★</span></div><div class="small muted">5 条已发布学生评价</div></div>
+    </div>
+    <div class="card pad">
+      <div class="sec-head" style="margin:0 0 4px"><div class="h3">菜品</div><span class="small muted">点击进入菜品详情</span></div>
+      <a class="row"><div class="thumb milk">茶</div><div class="grow"><b>珍珠奶茶</b> <span class="badge good">5 条学生评价</span><div class="sub">现煮珍珠，可选甜度冰量</div><div class="tags" style="margin-top:6px"><span class="tag hot">好喝</span><span class="tag hot">性价比高</span></div></div><div class="right"><div class="price">¥8.00</div><div class="score-small tnum" style="color:var(--brand-ink);font-size:15px;font-weight:800">4.60</div></div><span class="link">查看</span></a>
+      <a class="row"><div class="thumb peach">芒</div><div class="grow"><b>杨枝甘露</b><div class="sub">芒果西柚椰奶</div><div class="tags" style="margin-top:6px"><span class="tag">新品</span></div></div><div class="right"><div class="price">¥12.00</div><div class="score-small">暂无评价</div></div><span class="link">查看</span></a>
+    </div>
+  </div>
+  <aside class="rail">
+    <div class="card pad-sm"><div class="h3">经营信息</div><div class="small" style="margin-top:8px;line-height:2;color:var(--ink-2)">所属食堂：一食堂<br>位置：一楼扶梯旁<br>经营者：奶茶店王姐（已认证商家）</div></div>
+    <div class="card pad-sm"><div class="h3">商家评论（关联方）</div><div class="review" style="padding:10px 0 0"><div class="r-head"><div class="r-av" style="background:#FDF0E9;color:#E85D2A">商</div><div><div class="r-name">奶茶店王姐</div><div class="r-meta">商家 · 一食堂奶茶店</div></div></div><div class="r-body small">本店珍珠奶茶每日现煮，少糖 / 去冰可在取餐时告知，欢迎反馈。</div></div><div class="small muted" style="margin-top:8px">商家只能在自己关联的菜品下发布无评分文字评论并置顶，不能核实凭证或反查用户。</div></div>
+  </aside>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 07</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p08">
+<div class="screen-tag"><b><span class="num">08</span>菜品详情</b><span>公开 · 三维评分 / 匿名评价 / 商家置顶</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="">课程</a><a class="active">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="small muted" style="padding:18px 0 0">首页 / 食堂 / 一食堂 / 一楼奶茶店 / 珍珠奶茶</div>
+<div class="main-rail" style="padding:14px 0 24px">
+  <div>
+    <div class="card pad" style="margin-bottom:18px">
+      <div style="display:flex;gap:18px">
+        <div class="thumb milk" style="width:96px;height:96px;font-size:40px;border-radius:22px">茶</div>
+        <div style="flex:1">
+          <div class="tags"><span class="badge accent">店铺</span><span class="badge neutral">一食堂 · 一楼奶茶店</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:5px"><h1 class="h2">珍珠奶茶</h1><div class="price" style="font-size:20px">¥8.00</div></div>
+          <p class="small muted" style="margin:6px 0">现煮珍珠，可选甜度冰量。</p>
+          <div class="grid g3" style="gap:6px 22px;margin-top:10px">
+            <div class="bar"><span>口味</span><span class="track"><i style="width:88%"></i></span><span class="tnum">4.4</span></div>
+            <div class="bar"><span>分量</span><span class="track"><i style="width:74%"></i></span><span class="tnum">3.7</span></div>
+            <div class="bar"><span>性价比</span><span class="track"><i style="width:84%"></i></span><span class="tnum">4.2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="h3">全部评价</div><span class="small muted">置顶优先 · 最新</span></div>
+      <div class="review">
+        <div class="r-head"><span class="pin"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg> 置顶</span><div class="r-av">张</div><div><div class="r-name">小张 <span class="badge good">已核实购买</span> <span class="badge neutral">认证学生</span></div><div class="r-meta">2026-12-11 · 计算机学院 2024 级</div></div><span class="stars" style="margin-left:auto">★★★★★</span></div>
+        <div class="r-body">好喝，就是冰块有点多。</div>
+        <div class="tags"><span class="tag hot">好吃</span></div>
+        <div class="tools"><span>👍 2</span><span>举报</span></div>
+      </div>
+      <div class="review">
+        <div class="r-head"><div class="r-av">明</div><div><div class="r-name">小明 <span class="badge good">已核实购买</span> <span class="badge neutral">认证学生</span></div><div class="r-meta">2026-12-10 · 计算机学院 2024 级</div></div><span class="stars" style="margin-left:auto">★★★★★</span></div>
+        <div class="r-body">珍珠 Q 弹，少糖刚好，性价比高。</div>
+        <div class="tools"><span>👍 6</span><span>举报</span></div>
+      </div>
+      <div class="review">
+        <div class="r-head"><div class="r-av" style="background:#FDF0E9;color:#E85D2A">匿</div><div><div class="r-name">匿名同学 <span class="badge warn">信誉较低</span> <span class="badge good">已核实购买</span></div><div class="r-meta">2026-12-11 · 计算机学院 2024 级</div></div><span class="stars" style="margin-left:auto">★★★★<span style="color:#E3DDD2">★</span></span></div>
+        <div class="r-body">味道稳定，甜度可选。</div>
+        <div class="tools"><span>👍 1</span><span>举报</span></div>
+      </div>
+      <div class="review">
+        <div class="r-head"><div class="r-av" style="background:#FDF0E9;color:#E85D2A">商</div><div><div class="r-name">奶茶店王姐 <span class="badge neutral">商家 · 一食堂奶茶店</span> <span class="badge neutral">关联方评论</span></div><div class="r-meta">2026-12-11</div></div><span class="pin" style="margin-left:auto"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg> 已置顶</span></div>
+        <div class="r-body">本店珍珠奶茶每日现煮，少糖 / 去冰可在取餐时告知，欢迎反馈。</div>
+        <div class="tools"><span>无评分 · 不计入榜单</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="rail">
+    <div class="card pad-sm"><div class="badge good"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg> 已通过</div><div class="h3" style="margin:10px 0 4px">我的凭证</div><div class="small muted">消费凭证 DD-20261209-501<br>2026-12-10 核实</div><button class="btn brand block sm" style="margin-top:12px">写评价</button><div class="small muted" style="margin-top:8px">每日新增评价 / 追评 ≤5 条；未核实凭证不能评价。</div></div>
+    <div class="card pad-sm"><div class="h3">来源</div><div class="small" style="margin-top:8px;line-height:2;color:var(--ink-2)">一食堂（东区）<br>一楼奶茶店（店铺）<br>一楼扶梯旁</div></div>
+    <div class="card pad-sm"><div class="h3">评分说明</div><div class="small muted" style="margin-top:6px">评分只属于学生（三维 1–5 分）；商家文字评论不计分；举报 / 上诉成立可隐藏评价并扣信誉分。</div></div>
+  </aside>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 08</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p09">
+<div class="screen-tag"><b><span class="num">09</span>提交购买凭证</b><span>学生 · 无点菜 / 无支付；上传真实凭证由平台核实</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="">课程</a><a class="">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="main-rail" style="padding:26px 0 30px">
+  <div class="card pad">
+    <div class="sec-head" style="margin:0 0 6px"><div><div class="eyebrow">PROOF</div><div class="h2">提交购买凭证</div></div><span class="steps"><span class="s on">1 填写</span><span class="s">2 核实</span><span class="s">3 评价</span></span></div>
+    <div class="field"><label>凭证类型</label><div class="choice"><span class="opt on">菜品消费凭证</span><span class="opt">课程选课凭证</span></div></div>
+    <div class="grid g3" style="gap:12px">
+      <div class="field"><label>食堂</label><select class="input select"><option>一食堂</option><option>二食堂</option></select></div>
+      <div class="field"><label>窗口 / 店铺</label><select class="input select"><option>一楼 12 号窗口</option><option>一楼 3 号窗口</option><option>一楼奶茶店（店铺）</option></select></div>
+      <div class="field"><label>菜品</label><select class="input select"><option>红烧肉</option><option>番茄炒蛋</option></select></div>
+    </div>
+    <div class="grid g3" style="gap:12px">
+      <div class="field"><label>凭证编号（订单号 / 选课号）</label><input class="input" value="DD-20261215-101"></div>
+      <div class="field"><label>消费 / 选课日期</label><input class="input" value="2026-12-15"></div>
+      <div class="field"><label>金额（元）</label><input class="input" value="12.00"></div>
+    </div>
+    <div class="field"><label>凭证截图（jpg / png，≤2MB）</label><div class="upload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6"/></svg><br><b>点击上传订单截图，或拖拽到此处</b><br>截图仅审核员与管理员可见，不对外公开</div></div>
+    <div class="field"><label>备注（选填）</label><input class="input" placeholder="例如：午餐，一楼 12 号窗口"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn ghost">取消</button><button class="btn brand">提交核实</button></div>
+  </div>
+  <aside class="rail">
+    <div class="card pad-sm"><div class="h3">审核要点</div><div class="small" style="margin-top:8px;color:var(--ink-2);line-height:2">· 订单号、窗口 / 店铺、菜品、日期、金额对得上<br>· 同一对象只保留一条有效凭证<br>· 驳回后可修改重提；撤销后需重提审核<br>· 同一订单多道菜需分别提交</div></div>
+    <div class="card pad-sm"><div class="h3">我的凭证</div><div class="row"><span class="badge good">已通过</span><div class="grow"><b class="small">珍珠奶茶</b><div class="sub">DD-20261209-501</div></div></div><div class="row"><span class="badge warn">待核实</span><div class="grow"><b class="small">牛肉面</b><div class="sub">DD-20261211-301</div></div></div><div class="row"><span class="badge bad">已驳回</span><div class="grow"><b class="small">大学英语</b><div class="sub">学号不在选课名单中</div></div></div></div>
+    <div class="card pad-sm"><div class="h3">注意</div><div class="small muted" style="margin-top:6px">伪造凭证被核实：驳回并扣信誉分 −20；评价与凭证均写操作日志。</div></div>
+  </aside>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 09</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p10">
+<div class="screen-tag"><b><span class="num">10</span>发布评价 / 追评</b><span>学生 · 课程四维、菜品三维 + 匿名开关</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="active">课程</a><a class="">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="main-rail" style="padding:26px 0 30px">
+  <div class="card pad">
+    <div class="sec-head" style="margin:0 0 4px"><div><div class="eyebrow">REVIEW</div><div class="h2">写课程评价</div></div><span class="badge good"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg> 凭证已核实</span></div>
+    <div class="small muted" style="margin-bottom:16px">评价对象：<b>数据结构（CS101 · 张伟）</b> · 凭证 XK-2026-0001</div>
+    <div class="grid g2" style="gap:10px 26px;margin-bottom:18px">
+      <div class="bar"><span style="width:52px">给分</span><span class="stars" style="font-size:16px">★★★★★</span></div>
+      <div class="bar"><span style="width:52px">作业量</span><span class="stars" style="font-size:16px">★★★<span style="color:#E3DDD2">★</span><span style="color:#E3DDD2">★</span></span></div>
+      <div class="bar"><span style="width:52px">点名</span><span class="stars" style="font-size:16px">★★<span style="color:#E3DDD2">★</span><span style="color:#E3DDD2">★</span><span style="color:#E3DDD2">★</span></span></div>
+      <div class="bar"><span style="width:52px">收获</span><span class="stars" style="font-size:16px">★★★★★</span></div>
+    </div>
+    <div class="field"><label>评价内容（10–1000 字）</label><textarea class="input">老师讲得很清楚，作业认真做就能拿高分，考前会划重点。适合认真学的同学。</textarea><div class="small muted right">46 / 1000</div></div>
+    <div class="field"><label>标签（最多选 3 个）</label><div class="choice"><span class="opt on">给分高</span><span class="opt">给分低</span><span class="opt on">干货多</span><span class="opt">作业多</span><span class="opt">作业少</span><span class="opt">点名频繁</span><span class="opt">不点名</span><span class="opt">有趣</span></div></div>
+    <div class="card pad-sm" style="background:#FBFAF6;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div><b class="small">匿名发布</b><div class="small muted">仅学生可选；对外显示「匿名同学」+ 信誉等级，后台可追溯，违规照罚</div></div><span class="opt on" style="padding:6px 14px;border-radius:9px;background:var(--ink);color:#fff;font-size:12px">已开启</span></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn ghost">存草稿</button><button class="btn brand">提交审核</button></div>
+  </div>
+  <aside class="rail">
+    <div class="card pad-sm"><div class="h3">发布前检查</div><div class="small" style="margin-top:8px;color:var(--ink-2);line-height:2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg> 凭证已核实<br><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg> 信誉分 100（≥40）<br><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg> 正文 10–1000 字、标签 ≤3<br><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg> 无联系方式 / 广告 / 人身攻击<br>提交后进入「待审核」，通过才公开</div></div>
+    <div class="card pad-sm"><div class="h3">信用提示</div><div class="small muted" style="margin-top:6px">审核驳回 −5；举报核实违规 −20（严重 −40）；恶意举报 −10；优质评价 +5；每月无违规 +2。</div></div>
+    <div class="card pad-sm"><div class="h3">教师 / 商家</div><div class="small muted" style="margin-top:6px">教师 / 商家的评论不走此表单：在关联对象下发布无评分文字评论，不能打分、不能匿名。</div></div>
+  </aside>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 10</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p11">
+<div class="screen-tag"><b><span class="num">11</span>榜单 · 好评榜 / 提醒榜</b><span>公开 · 只统计学生已发布评价，资格线 ≥5 条</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="">课程</a><a class="">食堂</a><a class="active">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="sec-head" style="margin-top:24px"><div><div class="eyebrow">RANKING</div><div class="h2">校园口碑榜</div></div><div class="choice"><span class="opt on">本周</span><span class="opt">本月</span><span class="opt">全部</span></div></div>
+<div class="tabs2" style="margin-bottom:18px"><span class="on">课程榜</span><span>菜品榜</span><span>窗口榜</span><span>店铺榜</span></div>
+<div class="card pad">
+  <div class="rank-row"><div class="rank-pos top">01</div><div class="rank-main"><b>数据结构 · 张伟</b><div class="small muted">计算机学院 · CS101 · 12 条评价</div><div class="tags" style="margin-top:6px"><span class="tag hot">给分高</span><span class="tag hot">干货多</span></div></div><div class="rank-side"><div class="score-big tnum" style="font-size:22px">4.62</div><div class="score-small">贝叶斯均值</div></div><button class="btn ghost sm">查看</button></div>
+  <div class="rank-row"><div class="rank-pos top">02</div><div class="rank-main"><b>红烧肉 · 一食堂 12 号窗口</b><div class="small muted">自选 · ¥12 · 5 条评价</div><div class="tags" style="margin-top:6px"><span class="tag hot">好吃</span><span class="tag hot">分量足</span></div></div><div class="rank-side"><div class="score-big tnum" style="font-size:22px">4.55</div><div class="score-small">贝叶斯均值</div></div><button class="btn ghost sm">查看</button></div>
+  <div class="rank-row"><div class="rank-pos top">03</div><div class="rank-main"><b>珍珠奶茶 · 一食堂奶茶店</b><div class="small muted">饮品 · ¥8 · 5 条评价</div><div class="tags" style="margin-top:6px"><span class="tag hot">好吃</span><span class="tag hot">性价比高</span></div></div><div class="rank-side"><div class="score-big tnum" style="font-size:22px">4.28</div><div class="score-small">贝叶斯均值</div></div><button class="btn ghost sm">查看</button></div>
+  <div class="rank-row"><div class="rank-pos ">04</div><div class="rank-main"><b>高等数学 · 王强</b><div class="small muted">数学学院 · MA101 · 5 条评价</div><div class="tags" style="margin-top:6px"><span class="tag">不点名</span><span class="tag hot">作业多</span></div></div><div class="rank-side"><div class="score-big tnum" style="font-size:22px">4.02</div><div class="score-small">贝叶斯均值</div></div><button class="btn ghost sm">查看</button></div>
+</div>
+<div class="formula" style="margin-top:16px"><b>排序口径：</b>WR = (v / (v + m)) × R + (m / (v + m)) × C，其中 v 为已发布学生评价数、R 为均分、m = 5、C 为全站均值。资格线 v ≥ 5；关联方评论、待审核、隐藏、驳回均不计入。</div>
+<div class="card pad" style="margin-top:16px"><div class="h3">提醒榜 · 避雷提示</div><div class="tags" style="margin-top:10px"><span class="tag hot">高等数学 · 作业多</span><span class="tag hot">数据结构 · 点名频繁</span><span class="tag hot">一楼 12 号窗口 · 排队久</span><span class="tag hot">珍珠奶茶 · 冰块多</span></div><div class="small muted" style="margin-top:10px">提醒榜按低分维度与高频标签聚合，只做提示，不代表课程或菜品的整体评价。</div></div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 11</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p12">
+<div class="screen-tag"><b><span class="num">12</span>个人中心</b><span>学生 · 凭证 / 评价 / 举报与上诉 / 信誉分</span></div>
+<header class="site-head"><div class="inner">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">CAMPUS REVIEW</span></span></a>
+  <nav class="nav"><a class="">发现</a><a class="">课程</a><a class="">食堂</a><a class="">榜单</a><a class="">我的评价</a></nav>
+  <div class="hsearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> 搜索课程、窗口、菜品 <kbd>⌘K</kbd></div>
+  <a class="avatar">明</a>
+</div></header><div class="wrap">
+<div class="profile-hero" style="margin:26px 0 18px">
+  <div class="p-avatar">明</div>
+  <div style="flex:1"><div class="h3">小明 <span class="badge neutral">认证学生</span></div><div class="small muted" style="margin-top:2px">计算机学院 · 软件工程 · 2024 级</div><div style="max-width:360px;margin-top:12px"><div class="small" style="display:flex;justify-content:space-between"><span class="muted">信誉分</span><b class="tnum">100 / 100</b></div><div class="creditbar"><i style="width:100%"></i></div><div class="small" style="color:var(--good);margin-top:4px">良好 · 可正常评论</div></div></div>
+  <div class="right small muted">本月无违规 +2<br>累计评价 2 条</div>
+</div>
+<div class="main-rail">
+  <div>
+    <div class="card pad" style="margin-bottom:16px">
+      <div class="tabs2" style="margin-bottom:8px"><span class="on">我的凭证</span><span>我的评价</span><span>举报 / 上诉</span><span>信誉流水</span></div>
+      <table class="table">
+        <tr><th>对象</th><th>凭证编号</th><th>日期</th><th>状态</th><th>操作</th></tr>
+        <tr><td>数据结构 CS101</td><td class="tnum">XK-2026-0001</td><td class="tnum">2026-09-10</td><td><span class="status ok">已通过</span></td><td class="small muted">可评价</td></tr>
+        <tr><td>珍珠奶茶 · 一楼奶茶店</td><td class="tnum">DD-20261209-501</td><td class="tnum">2026-12-09</td><td><span class="status ok">已通过</span></td><td class="small muted">可评价</td></tr>
+        <tr><td>牛肉面 · 一楼 3 号窗口</td><td class="tnum">DD-20261211-301</td><td class="tnum">2026-12-11</td><td><span class="status wait">待核实</span></td><td class="small muted">审核中</td></tr>
+        <tr><td>大学英语 EN201</td><td class="tnum">XK-2026-0010</td><td class="tnum">2026-09-10</td><td><span class="status no">已驳回</span></td><td class="small muted">修改重提 / 上诉</td></tr>
+      </table>
+    </div>
+    <div class="card pad" style="margin-bottom:16px">
+      <div class="h3" style="margin-bottom:8px">我的评价</div>
+      <table class="table"><tr><th>对象</th><th>评分</th><th>状态</th><th>点赞</th><th>操作</th></tr><tr><td>数据结构</td><td class="stars">★★★★★</td><td><span class="status ok">已发布 · 置顶</span></td><td class="tnum">18</td><td class="small muted">编辑 / 追评</td></tr><tr><td>红烧肉</td><td class="stars">★★★★<span style="color:#E3DDD2">★</span></td><td><span class="status wait">待审核</span></td><td>—</td><td class="small muted">编辑 / 删除</td></tr></table>
+    </div>
+    <div class="card pad">
+      <div class="h3" style="margin-bottom:8px">举报 / 上诉</div>
+      <table class="table"><tr><th>类型</th><th>对象</th><th>提交时间</th><th>状态</th><th>结果</th></tr><tr><td><span class="badge neutral">举报</span></td><td>课程评价（数据结构）</td><td class="tnum">2026-12-12</td><td><span class="status wait">待处理</span></td><td class="small muted">—</td></tr><tr><td><span class="badge">上诉</span></td><td>凭证（大学英语）</td><td class="tnum">2026-12-12</td><td><span class="status wait">待处理</span></td><td class="small muted">7 日内仅一次</td></tr></table>
+    </div>
+  </div>
+  <aside class="rail">
+    <div class="card pad-sm"><div class="h3">信誉等级</div><div class="row"><span class="badge good">≥ 80</span><div class="grow small">良好 · 正常</div></div><div class="row"><span class="badge neutral">60–79</span><div class="grow small">一般</div></div><div class="row"><span class="badge warn">40–59</span><div class="grow small">信誉较低 · 可评</div></div><div class="row"><span class="badge bad">&lt; 40</span><div class="grow small">信誉过低 · 禁评</div></div></div>
+    <div class="card pad-sm"><div class="h3">信誉流水</div><div class="row small"><span class="badge good">+5</span><div class="grow">优质评价</div><span class="muted tnum">12-12</span></div><div class="row small"><span class="badge good">+2</span><div class="grow">12 月无违规</div><span class="muted tnum">12-01</span></div><div class="row small"><span class="badge bad">−5</span><div class="grow">评价审核驳回</div><span class="muted tnum">11-20</span></div></div>
+  </aside>
+</div>
+</div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 12</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section>
+</body></html>

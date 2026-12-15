@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>后台 · 管理端（6 页）</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#F6F4EF; --surface:#FFFFFF; --ink:#1B1917; --ink-2:#3B3733; --muted:#7D766C;
+  --line:#E7E2D9; --line-strong:#D8D1C5;
+  --brand:#2E2AD4; --brand-ink:#1D1A8F; --brand-soft:#EEEDFF;
+  --accent:#E85D2A; --accent-soft:#FDF0E9;
+  --good:#0F7B52; --good-soft:#E9F5EF;
+  --warn:#B45309; --warn-soft:#FDF4E3;
+  --bad:#BE123C; --bad-soft:#FDECEF;
+  --r:18px; --r-sm:12px;
+  --shadow:0 1px 1px rgba(27,25,23,.03),0 16px 40px rgba(27,25,23,.06);
+  --max:1120px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:14px/1.65 "PingFang SC","Microsoft YaHei UI","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.font-display{font-family:"Songti SC","STSong","Noto Serif SC",serif}
+.tnum{font-variant-numeric:tabular-nums}
+.demo{position:sticky;top:0;z-index:99;background:#1B1917;color:#CFC8BD;font-size:12px;padding:9px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.demo b{color:#fff;font-size:12.5px;letter-spacing:.3px}
+.demo .links{display:flex;gap:4px;flex-wrap:wrap}
+.demo .links a{padding:3px 8px;border-radius:7px;color:#B7AFA3}
+.demo .links a:hover{background:#2B2723;color:#fff}
+.screen{width:1280px;margin:28px auto;background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(27,25,23,.10);position:relative}
+.screen-tag{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:12px 26px;font-size:12px;color:var(--muted)}
+.screen-tag b{color:var(--ink);font-size:13px;letter-spacing:.2px}
+.screen-tag .num{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-right:9px;vertical-align:middle}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 32px}
+/* header */
+.site-head{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:38px;z-index:20}
+.site-head .inner{max-width:var(--max);margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:30px}
+.brand{display:flex;align-items:center;gap:10px;min-width:190px}
+.mark{width:34px;height:34px;border-radius:11px;background:var(--ink);display:flex;align-items:center;justify-content:center;color:#fff}
+.brand-name{font-weight:800;font-size:16px;letter-spacing:.3px}
+.brand-sub{display:block;font-size:9px;letter-spacing:2.2px;color:var(--muted);font-weight:600;margin-top:1px}
+.nav{display:flex;gap:2px}
+.nav a{padding:8px 13px;border-radius:9px;font-size:13.5px;color:var(--ink-2)}
+.nav a.active{background:var(--brand-soft);color:var(--brand-ink);font-weight:700}
+.nav a:hover{background:#F4F1EB}
+.hsearch{margin-left:auto;display:flex;align-items:center;gap:8px;background:#F4F1EA;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:260px;color:var(--muted);font-size:12.5px}
+.hsearch kbd{margin-left:auto;font-size:10px;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#A39B8F}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.avatar.soft{background:var(--accent-soft);color:var(--accent)}
+/* type & bits */
+.eyebrow{font-size:11px;letter-spacing:2.4px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.h1{font-size:46px;line-height:1.16;letter-spacing:-.5px;font-weight:800}
+.h2{font-size:26px;line-height:1.25;letter-spacing:-.2px;font-weight:800}
+.h3{font-size:17px;font-weight:800;letter-spacing:-.1px}
+.small{font-size:12px}.muted{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--brand-soft);color:var(--brand-ink)}
+.badge.good{background:var(--good-soft);color:var(--good)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.neutral{background:#F1EEE7;color:#6B645A}
+.badge.accent{background:var(--accent-soft);color:var(--accent)}
+.dotline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dotline::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;border:1px solid transparent;padding:9px 16px;font-size:13px;font-weight:700;background:var(--ink);color:#fff}
+.btn.ghost{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+.btn.brand{background:var(--brand);box-shadow:0 8px 20px rgba(46,42,212,.18)}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+.btn.block{width:100%}
+.link{color:var(--brand-ink);font-weight:700;font-size:12.5px}
+/* surface */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:22px 24px}
+.pad-sm{padding:16px 18px}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.main-rail{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:24px;align-items:start}
+.rail{position:sticky;top:92px;display:grid;gap:16px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) 420px;gap:28px;padding:44px 0 34px;align-items:stretch}
+.hero-copy{padding:20px 4px}
+.hero .display{font-size:54px;line-height:1.12;font-weight:700;letter-spacing:-1px;margin:18px 0 14px}
+.hero .display em{font-style:normal;color:var(--accent);position:relative}
+.hero .display em::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:10px;background:var(--accent-soft);z-index:-1}
+.hero p.lead{color:var(--ink-2);font-size:15px;max-width:520px}
+.searchbox{margin:26px 0 14px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line-strong);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.searchbox input{border:0;outline:0;flex:1;font:inherit;color:var(--ink);background:transparent}
+.searchbox .key{background:#F6F3EC;border:1px solid var(--line);border-radius:7px;padding:3px 7px;font-size:11px;color:var(--muted)}
+.hero-meta{display:flex;gap:22px;color:var(--muted);font-size:12px;margin-top:16px}
+.hero-meta b{color:var(--ink);font-size:16px;margin-right:4px}
+.hero-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.rank-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.rank-item:last-child{border:0}
+.rank-no{width:24px;font-size:13px;font-weight:800;color:#B9B0A2;text-align:center}
+.rank-no.top{color:var(--accent)}
+.rank-body{flex:1;min-width:0}
+.rank-body b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-body span{font-size:11.5px;color:var(--muted)}
+.rank-score{font-weight:800;font-size:15px;color:var(--brand-ink)}
+/* section head */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:34px 0 16px}
+.sec-head .h2{margin-top:4px}
+/* course card */
+.course-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;transition:.18s}
+.course-card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.cc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.cc-top h3{font-size:17px;font-weight:800}
+.cc-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.cc-score{text-align:right}
+.score-big{font-size:26px;font-weight:800;letter-spacing:-.5px;color:var(--ink)}
+.score-small{font-size:10.5px;color:var(--muted)}
+.bars{display:grid;gap:7px}
+.bar{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}
+.bar span:first-child{width:48px;flex:none}
+.bar .track{flex:1;height:6px;background:#F0ECE4;border-radius:99px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.thumb{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:"Songti SC","STSong",serif;font-size:26px;font-weight:700;color:#fff;flex:none}
+.thumb.peach{background:linear-gradient(140deg,#F0A17E,#E85D2A)}
+.thumb.matcha{background:linear-gradient(140deg,#94B49F,#4F7C5D)}
+.thumb.milk{background:linear-gradient(140deg,#E7CBB3,#C69C7B)}
+.thumb.ink{background:linear-gradient(140deg,#4B4A6B,#23223B)}
+.thumb.oat{background:linear-gradient(140deg,#D8C3A5,#A98E6B)}
+.thumb.rose{background:linear-gradient(140deg,#E7B4B4,#C8697C)}
+/* review */
+.review{padding:18px 0;border-top:1px solid var(--line)}
+.review:first-of-type{border-top:0}
+.r-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.r-av{width:32px;height:32px;border-radius:50%;background:#F0ECE4;color:#6B645A;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.r-name{font-size:13px;font-weight:700}
+.r-meta{font-size:11px;color:var(--muted)}
+.stars{color:var(--accent);letter-spacing:1.5px;font-size:12px;white-space:nowrap}
+.stars .off{color:#E3DDD2}
+.r-body{font-size:13.5px;color:var(--ink-2);margin:7px 0 8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:#F7F4EE;color:#6B645A;border:1px solid #EEE9E0}
+.tag.hot{background:var(--accent-soft);color:var(--accent);border-color:#F6DCCE}
+.tools{display:flex;gap:16px;font-size:11.5px;color:var(--muted);margin-top:9px}
+.tools a:hover{color:var(--ink)}
+.pin{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:5px}
+.quote{border-left:2px solid var(--line-strong);padding-left:12px;margin-top:8px;font-size:12px;color:var(--muted)}
+/* list rows */
+.row{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row b{font-size:14px}
+.row .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.price{font-size:15px;font-weight:800}
+/* forms */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.input{width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+textarea.input{height:120px;resize:none}
+.select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237D766C' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.upload{border:1.5px dashed #CFC7B9;border-radius:12px;background:#FBFAF7;padding:26px;text-align:center;color:var(--muted);font-size:12px}
+.upload b{color:var(--ink);font-size:13px}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice .opt{padding:7px 12px;border:1px solid var(--line-strong);border-radius:9px;font-size:12.5px;background:#fff;color:var(--ink-2);cursor:pointer}
+.choice .opt.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+/* steps */
+.steps{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px}
+.steps .s{padding:4px 10px;border-radius:99px;background:#F4F0E9;color:var(--muted)}
+.steps .s.on{background:var(--ink);color:#fff}
+.steps .s.done{background:var(--good-soft);color:var(--good)}
+/* table */
+.table{width:100%;border-collapse:collapse;font-size:12.5px}
+.table th{text-align:left;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+.table td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table tr:hover td{background:#FBFAF6}
+.right{text-align:right}
+/* profile */
+.profile-hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;gap:22px;align-items:center;box-shadow:var(--shadow)}
+.p-avatar{width:76px;height:76px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;flex:none}
+.creditbar{height:8px;background:#F0ECE4;border-radius:99px;overflow:hidden;margin-top:8px}
+.creditbar i{display:block;height:100%;background:var(--good);border-radius:99px}
+/* login */
+.auth{min-height:640px;display:grid;grid-template-columns:1fr 1fr;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);margin:44px 0}
+.auth-side{background:#1B1917;color:#F6F4EF;padding:50px 44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-side::after{content:"";position:absolute;right:-90px;bottom:-90px;width:280px;height:280px;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.auth-side .mark{background:rgba(255,255,255,.1)}
+.auth-side .display{font-size:40px;line-height:1.2;margin:30px 0 14px;letter-spacing:-.5px}
+.auth-side p{color:#B7AFA3;font-size:13px;max-width:330px}
+.auth-points{display:grid;gap:12px;margin-top:28px}
+.auth-points div{display:flex;gap:10px;font-size:12.5px;color:#D8D1C5}
+.auth-form{padding:38px 44px}
+.tabs2{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabs2 span{padding:10px 0;font-size:13px;color:var(--muted);border-bottom:2px solid transparent}
+.tabs2 span.on{color:var(--ink);border-color:var(--ink);font-weight:800}
+/* rank page */
+.rank-row{display:flex;align-items:center;gap:18px;padding:18px 4px;border-top:1px solid var(--line)}
+.rank-row:first-child{border-top:0}
+.rank-pos{font-size:22px;font-weight:800;width:42px;color:#C9C0B2;font-family:"Songti SC",serif}
+.rank-pos.top{color:var(--accent)}
+.rank-main{flex:1}
+.rank-main b{font-size:14.5px}
+.rank-side{text-align:right}
+.formula{background:#FBF8F2;border:1px solid #EDE6D9;border-radius:12px;padding:13px 15px;font-size:11.5px;color:#6B645A;line-height:1.7}
+/* admin */
+.admin-bar{background:#fff;border-bottom:1px solid var(--line);padding:0 26px;height:62px;display:flex;align-items:center;gap:18px}
+.admin-bar .brand{min-width:auto}
+.admin-bar .crumb{font-size:12px;color:var(--muted)}
+.admin-bar .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted)}
+.admin-shell{display:flex;min-height:760px}
+.side{width:216px;padding:18px 12px;border-right:1px solid var(--line);background:#FBFAF7;flex:none;display:flex;flex-direction:column}
+.side .group{font-size:9.5px;letter-spacing:2px;color:#A79E90;font-weight:800;padding:14px 10px 6px}
+.side a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;font-size:13px;color:#4B463F;margin-bottom:2px}
+.side a.on{background:var(--ink);color:#fff;font-weight:700}
+.side a .soon{margin-left:auto;font-size:9px;background:#EFEBE3;color:#8B8377;border-radius:5px;padding:1px 5px}
+.side .spacer{flex:1}
+.admin-main{flex:1;padding:26px 30px;min-width:0}
+.admin-title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+.admin-title h1{font-size:24px;letter-spacing:-.3px}
+.admin-title p{font-size:12px;color:var(--muted);margin-top:4px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi .l{font-size:11px;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.kpi .n{font-size:26px;font-weight:800;letter-spacing:-.5px;margin:6px 0 2px}
+.kpi .d{font-size:11.5px;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:14px;height:150px;padding-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:10.5px;color:var(--muted)}
+.chart .col i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#DDD8FF}
+.chart .col.alt i{background:var(--brand)}
+.side-note{margin:8px 10px 0;padding:12px;border:1px dashed #D8D1C5;border-radius:10px;font-size:11px;color:var(--muted)}
+.side-note b{display:block;color:var(--ink);font-size:11.5px;margin-bottom:3px}
+.toast{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.toast:last-child{border:0}
+.toast .t{flex:1}
+.status{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.status.wait{background:var(--warn-soft);color:var(--warn)}
+.status.ok{background:var(--good-soft);color:var(--good)}
+.status.no{background:var(--bad-soft);color:var(--bad)}
+.status.draft{background:#F1EEE7;color:#6B645A}
+.note{background:#FBF8F2;border:1px solid #EEE7DA;border-radius:10px;padding:12px 14px;font-size:11.5px;color:#6B645A;line-height:1.7}
+.imgph{border-radius:12px;background:#F4F0E9;border:1px dashed #D8D1C5;height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#A79E90;font-size:11.5px}
+.footer{padding:22px 32px 28px;font-size:11px;color:#A79E90;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="demo"><b>校园避雷针 · 原型 V2</b><span>后台 · 管理端（6 页）</span><div class="links"><a href="#p13">13 工作台</a><a href="#p14">14 凭证审核</a><a href="#p15">15 评价审核与举报处理</a><a href="#p16">16 基础档案管理</a><a href="#p17">17 用户管理与信誉</a><a href="#p18">18 统计报表与操作日志</a></div></div>
+<section class="screen" id="p13">
+<div class="screen-tag"><b><span class="num">13</span>工作台</b><span>管理端 · KPI 与待办</span></div>
+<header class="admin-bar">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">ADMIN</span></span></a>
+  <span class="crumb">工作台</span>
+  <div class="right"><span class="badge neutral">管理员 · GXZUY</span><a class="avatar">管</a></div>
+</header><div class="admin-shell"><aside class="side"><div class="group">运营</div><a class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>工作台</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6"/></svg><span>凭证审核</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.5 4L16 12H5"/></svg><span>评价审核与举报</span></a><div class="group">内容</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg><span>基础档案管理</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 20c-.2-2.6-1.3-4.2-3-5"/></svg><span>用户管理与信誉</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>统计报表与日志</span></a><div class="spacer"></div><div class="side-note"><b>AI 助手（预留）</b>默认关闭，不影响现有模块；开启后用于数据问答与审核辅助。</div></aside><main class="admin-main"><div class="grid g4" style="margin-bottom:18px">
+  <div class="kpi"><div class="l">待核实凭证</div><div class="n tnum">08</div><div class="d">最早 2 小时前提交</div></div>
+  <div class="kpi"><div class="l">待审核评价</div><div class="n tnum">12</div><div class="d">含 2 条追评</div></div>
+  <div class="kpi"><div class="l">待处理举报</div><div class="n tnum">03</div><div class="d">1 条涉及人身攻击</div></div>
+  <div class="kpi"><div class="l">待处理上诉</div><div class="n tnum">01</div><div class="d">凭证误判 1 条</div></div>
+</div>
+<div class="grid" style="grid-template-columns:1.6fr 1fr;gap:18px">
+  <div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center"><div class="h3">近 7 日评价趋势</div><span class="small muted">已发布学生评价</span></div><div class="chart"><div class="col "><i style="height:38px"></i>12/09</div><div class="col "><i style="height:60px"></i>12/10</div><div class="col "><i style="height:52px"></i>12/11</div><div class="col "><i style="height:76px"></i>12/12</div><div class="col "><i style="height:64px"></i>12/13</div><div class="col alt"><i style="height:92px"></i>12/14</div><div class="col "><i style="height:70px"></i>12/15</div></div></div>
+  <div class="card pad"><div class="h3" style="margin-bottom:8px">待办</div>
+    <div class="toast"><span class="badge warn">审核</span><div class="t">8 条凭证待核实</div><span class="link">去处理</span></div>
+    <div class="toast"><span class="badge">评价</span><div class="t">12 条评价待审核</div><span class="link">去处理</span></div>
+    <div class="toast"><span class="badge bad">举报</span><div class="t">3 条举报待处理</div><span class="link">去处理</span></div>
+    <div class="toast"><span class="badge neutral">上诉</span><div class="t">1 条上诉待复核</div><span class="link">去处理</span></div>
+  </div>
+</div>
+<div class="grid g3" style="margin-top:18px">
+  <div class="card pad-sm"><div class="h3">热门标签</div><div class="tags" style="margin-top:8px"><span class="tag hot">给分高</span><span class="tag hot">干货多</span><span class="tag">作业多</span><span class="tag hot">好吃</span><span class="tag">排队久</span></div></div>
+  <div class="card pad-sm"><div class="h3">信誉处分 · 本月</div><div class="small" style="margin-top:8px;line-height:2;color:var(--ink-2)">扣分 14 人次<br>禁评 2 人<br>加分 21 人次</div></div>
+  <div class="card pad-sm"><div class="h3">AI 助手（预留）</div><div class="small muted" style="margin-top:8px">功能开关 <code>ai.enabled=false</code>；开启后在此显示数据问答与审核辅助，不影响现有模块。</div></div>
+</div></main></div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 13</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p14">
+<div class="screen-tag"><b><span class="num">14</span>凭证审核</b><span>审核员 / 管理员 · 通过 / 驳回 / 撤销</span></div>
+<header class="admin-bar">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">ADMIN</span></span></a>
+  <span class="crumb">凭证审核</span>
+  <div class="right"><span class="badge neutral">管理员 · GXZUY</span><a class="avatar">管</a></div>
+</header><div class="admin-shell"><aside class="side"><div class="group">运营</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>工作台</span></a><a class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6"/></svg><span>凭证审核</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.5 4L16 12H5"/></svg><span>评价审核与举报</span></a><div class="group">内容</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg><span>基础档案管理</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 20c-.2-2.6-1.3-4.2-3-5"/></svg><span>用户管理与信誉</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>统计报表与日志</span></a><div class="spacer"></div><div class="side-note"><b>AI 助手（预留）</b>默认关闭，不影响现有模块；开启后用于数据问答与审核辅助。</div></aside><main class="admin-main"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div class="choice"><span class="opt on">待核实 8</span><span class="opt">已通过 42</span><span class="opt">已驳回 3</span><span class="opt">已撤销 1</span></div><div class="choice"><span class="opt">全部类型</span><span class="opt on">菜品</span><span class="opt">课程</span></div></div>
+<div class="grid" style="grid-template-columns:1.5fr 1fr;gap:18px">
+  <div class="card" style="padding:8px 12px 0"><table class="table">
+    <tr><th>对象</th><th>提交人</th><th>凭证编号</th><th>日期</th><th>金额</th><th>状态</th></tr>
+    <tr style="background:#FBFAF6"><td><b>红烧肉</b><div class="small muted">一食堂 · 一楼 12 号窗口</div></td><td>小明<div class="small muted">2024010101</div></td><td class="tnum">DD-20261215-101</td><td class="tnum">2026-12-15</td><td class="tnum">¥12.00</td><td><span class="status wait">待核实</span></td></tr>
+    <tr><td><b>牛肉面</b><div class="small muted">一食堂 · 一楼 3 号窗口</div></td><td>小张<div class="small muted">2024010105</div></td><td class="tnum">DD-20261211-301</td><td class="tnum">2026-12-11</td><td class="tnum">¥13.00</td><td><span class="status wait">待核实</span></td></tr>
+    <tr><td><b>数据结构</b><div class="small muted">CS101 · 2026-2027-1</div></td><td>小林<div class="small muted">2024010108</div></td><td class="tnum">XK-2026-0006</td><td class="tnum">2026-09-10</td><td>—</td><td><span class="status ok">已通过</span></td></tr>
+    <tr><td><b>大学英语</b><div class="small muted">EN201 · 2026-2027-1</div></td><td>小红<div class="small muted">2024010102</div></td><td class="tnum">XK-2026-0010</td><td class="tnum">2026-09-10</td><td>—</td><td><span class="status no">已驳回</span></td></tr>
+  </table></div>
+  <div class="card pad-sm">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>凭证详情</b><span class="status wait">待核实</span></div>
+    <div class="imgph" style="margin:12px 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg> 订单截图（仅审核员可见）</div>
+    <div class="small" style="line-height:2;color:var(--ink-2)"><b>对象：</b>红烧肉 · 一食堂 一楼 12 号窗口<br><b>提交人：</b>小明（学号 2024010101）<br><b>凭证号：</b>DD-20261215-101<br><b>日期 / 金额：</b>2026-12-15 / ¥12.00<br><b>备注：</b>午餐，一楼 12 号窗口</div>
+    <div class="note" style="margin-top:10px"><b>核对要点：</b>窗口名称与菜品对得上；金额 12 元与参考价一致；日期为今日。</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn brand sm" style="flex:1">通过</button><button class="btn ghost sm" style="flex:1">驳回…</button></div>
+    <div class="small muted" style="margin-top:8px">驳回需填写原因；撤销凭证仅管理员可操作。</div>
+  </div>
+</div></main></div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 14</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p15">
+<div class="screen-tag"><b><span class="num">15</span>评价审核与举报处理</b><span>审核员 / 管理员 · 含上诉复核入口</span></div>
+<header class="admin-bar">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">ADMIN</span></span></a>
+  <span class="crumb">评价审核与举报处理</span>
+  <div class="right"><span class="badge neutral">管理员 · GXZUY</span><a class="avatar">管</a></div>
+</header><div class="admin-shell"><aside class="side"><div class="group">运营</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>工作台</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6"/></svg><span>凭证审核</span></a><a class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.5 4L16 12H5"/></svg><span>评价审核与举报</span></a><div class="group">内容</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg><span>基础档案管理</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 20c-.2-2.6-1.3-4.2-3-5"/></svg><span>用户管理与信誉</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>统计报表与日志</span></a><div class="spacer"></div><div class="side-note"><b>AI 助手（预留）</b>默认关闭，不影响现有模块；开启后用于数据问答与审核辅助。</div></aside><main class="admin-main"><div class="grid" style="grid-template-columns:1.55fr 1fr;gap:18px">
+  <div>
+    <div class="card pad-sm" style="margin-bottom:16px">
+      <div class="tabs2" style="margin-bottom:6px"><span class="on">待审核 12</span><span>已发布</span><span>被举报 3</span><span>已驳回</span></div>
+      <table class="table"><tr><th>类型</th><th>对象</th><th>作者</th><th>内容</th><th>操作</th></tr>
+        <tr><td><span class="badge">课程</span></td><td>数据结构</td><td>小林</td><td class="small">整体不错，建议提前预习链表和递归。</td><td><button class="btn sm">通过</button> <button class="btn ghost sm">驳回</button></td></tr>
+        <tr><td><span class="badge">菜品</span></td><td>番茄炒蛋</td><td>小林</td><td class="small">番茄炒蛋很下饭，就是分量一般。</td><td><button class="btn sm">通过</button> <button class="btn ghost sm">驳回</button></td></tr>
+        <tr><td><span class="badge neutral">教师</span></td><td>数据结构</td><td>张老师</td><td class="small">本课程每周有一次课堂小测，欢迎按真实体验评价。</td><td><button class="btn sm">通过</button> <button class="btn ghost sm">驳回</button></td></tr>
+        <tr><td><span class="badge neutral">商家</span></td><td>珍珠奶茶</td><td>奶茶店王姐</td><td class="small">本店珍珠奶茶每日现煮，少糖 / 去冰可告知…</td><td><button class="btn sm">通过</button> <button class="btn ghost sm">驳回</button></td></tr>
+      </table>
+    </div>
+    <div class="card pad-sm">
+      <div class="h3" style="margin-bottom:8px">举报处理</div>
+      <table class="table"><tr><th>举报评价</th><th>理由</th><th>举报人</th><th>状态</th><th>处理</th></tr><tr><td class="small">数据结构 ·「每节课都点名，早八伤不起…」</td><td><span class="badge bad">人身攻击</span></td><td>小张</td><td><span class="status wait">待处理</span></td><td><button class="btn sm">成立</button> <button class="btn ghost sm">不成立</button></td></tr></table>
+    </div>
+  </div>
+  <div>
+    <div class="card pad-sm" style="margin-bottom:16px"><div class="h3" style="margin-bottom:8px">评价详情</div><div class="small" style="line-height:2;color:var(--ink-2)"><b>作者：</b>小林（实名，学号不对外）<br><b>信誉分：</b>64 · 一般<br><b>凭证：</b>XK-2026-0006 已通过<br><b>评分：</b>给分 4 · 作业 3 · 点名 2 · 收获 4<br><b>匿名：</b>否</div><div class="note" style="margin-top:10px">整体不错，建议提前预习链表和递归。</div><div class="steps" style="margin-top:10px"><span class="s done">敏感词 0</span><span class="s done">长度 17 字</span><span class="s done">标签 1</span></div></div>
+    <div class="card pad-sm" style="margin-bottom:16px"><div class="h3" style="margin-bottom:8px">上诉复核 <span class="badge neutral">管理员</span></div><div class="toast"><span class="badge">上诉</span><div class="t"><b class="small">小红 · 凭证被驳回</b><div class="small muted">材料：教务系统选课记录截图</div></div><span class="link">复核</span></div><div class="small muted" style="margin-top:8px">教师 / 商家对评价的上诉带材料进入这里；核实权只在平台。</div></div>
+    <div class="card pad-sm"><div class="h3">操作提示</div><div class="small muted" style="margin-top:6px">驳回 −5 分并填原因；举报成立隐藏评价、−20（严重 −40）；恶意举报 −10；全部写 credit_log 与操作日志。</div></div>
+  </div>
+</div></main></div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 15</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p16">
+<div class="screen-tag"><b><span class="num">16</span>基础档案管理</b><span>管理员 · 课程 / 教师 / 食堂 / 窗口店铺 / 菜品 / 标签</span></div>
+<header class="admin-bar">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">ADMIN</span></span></a>
+  <span class="crumb">基础档案管理</span>
+  <div class="right"><span class="badge neutral">管理员 · GXZUY</span><a class="avatar">管</a></div>
+</header><div class="admin-shell"><aside class="side"><div class="group">运营</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>工作台</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6"/></svg><span>凭证审核</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.5 4L16 12H5"/></svg><span>评价审核与举报</span></a><div class="group">内容</div><a class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg><span>基础档案管理</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 20c-.2-2.6-1.3-4.2-3-5"/></svg><span>用户管理与信誉</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>统计报表与日志</span></a><div class="spacer"></div><div class="side-note"><b>AI 助手（预留）</b>默认关闭，不影响现有模块；开启后用于数据问答与审核辅助。</div></aside><main class="admin-main"><div class="card pad-sm" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div class="choice"><span class="opt on">课程</span><span class="opt">教师</span><span class="opt">食堂</span><span class="opt">窗口 / 店铺</span><span class="opt">菜品</span><span class="opt">标签</span></div><div style="display:flex;gap:8px"><input class="input" style="width:180px" placeholder="搜索名称 / 编号"><button class="btn sm">+ 新增课程</button></div></div>
+<div class="card" style="padding:8px 12px 0"><table class="table">
+  <tr><th>课程号</th><th>课程名称</th><th>学院</th><th>学分</th><th>主讲教师</th><th>学期</th><th>状态</th><th>操作</th></tr>
+  <tr><td class="tnum">CS101</td><td><b>数据结构</b></td><td>计算机学院</td><td class="tnum">3.0</td><td>张伟</td><td>2026-2027-1</td><td><span class="status ok">正常</span></td><td class="small"><a class="link">编辑</a> · <a class="link" style="color:var(--bad)">停用</a></td></tr>
+  <tr><td class="tnum">CS102</td><td><b>计算机网络</b></td><td>计算机学院</td><td class="tnum">3.5</td><td>张伟</td><td>2026-2027-1</td><td><span class="status ok">正常</span></td><td class="small"><a class="link">编辑</a> · <a class="link" style="color:var(--bad)">停用</a></td></tr>
+  <tr><td class="tnum">MA101</td><td><b>高等数学</b></td><td>数学学院</td><td class="tnum">4.0</td><td>王强</td><td>2026-2027-1</td><td><span class="status ok">正常</span></td><td class="small"><a class="link">编辑</a> · <a class="link" style="color:var(--bad)">停用</a></td></tr>
+  <tr><td class="tnum">EN201</td><td><b>大学英语</b></td><td>外国语学院</td><td class="tnum">2.0</td><td>李娜</td><td>2026-2027-1</td><td><span class="status ok">正常</span></td><td class="small"><a class="link">编辑</a> · <a class="link" style="color:var(--bad)">停用</a></td></tr>
+</table></div>
+<div class="grid g3" style="margin-top:16px">
+  <div class="card pad-sm"><div class="h3">窗口 / 店铺</div><div class="small" style="margin-top:8px;line-height:2;color:var(--ink-2)">一食堂 · 一楼 12 号窗口 · 自选（窗口）<br>一食堂 · 一楼 3 号窗口 · 面食（窗口）<br>一食堂 · 一楼奶茶店 · 饮品（店铺）<br>二食堂 · 二楼麻辣烫店（店铺）<br>二食堂 · 一楼 5 号窗口 · 盖饭（窗口）</div></div>
+  <div class="card pad-sm"><div class="h3">菜品</div><div class="small" style="margin-top:8px;line-height:2;color:var(--ink-2)">红烧肉 ¥12 · 一楼 12 号窗口<br>番茄炒蛋 ¥8 · 一楼 12 号窗口<br>牛肉面 ¥13 · 一楼 3 号窗口<br>珍珠奶茶 ¥8 · 一楼奶茶店<br>自选麻辣烫 ¥15 · 二楼麻辣烫店</div></div>
+  <div class="card pad-sm"><div class="h3">标签字典</div><div class="tags" style="margin-top:8px"><span class="tag">给分高</span><span class="tag">给分低</span><span class="tag">作业多</span><span class="tag">点名频繁</span><span class="tag">不点名</span><span class="tag">干货多</span><span class="tag hot">好吃</span><span class="tag">一般</span><span class="tag">踩雷</span><span class="tag">分量足</span><span class="tag">性价比高</span><span class="tag">偏贵</span><span class="tag">卫生好</span><span class="tag">排队久</span><span class="tag">服务好</span><span class="tag">太咸</span></div></div>
+</div></main></div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 16</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p17">
+<div class="screen-tag"><b><span class="num">17</span>用户管理与信誉</b><span>管理员 · 身份审核绑定 / 调分 / 停用</span></div>
+<header class="admin-bar">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">ADMIN</span></span></a>
+  <span class="crumb">用户管理与信誉</span>
+  <div class="right"><span class="badge neutral">管理员 · GXZUY</span><a class="avatar">管</a></div>
+</header><div class="admin-shell"><aside class="side"><div class="group">运营</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>工作台</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6"/></svg><span>凭证审核</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.5 4L16 12H5"/></svg><span>评价审核与举报</span></a><div class="group">内容</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg><span>基础档案管理</span></a><a class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 20c-.2-2.6-1.3-4.2-3-5"/></svg><span>用户管理与信誉</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>统计报表与日志</span></a><div class="spacer"></div><div class="side-note"><b>AI 助手（预留）</b>默认关闭，不影响现有模块；开启后用于数据问答与审核辅助。</div></aside><main class="admin-main"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div class="choice"><span class="opt on">全部用户</span><span class="opt">待审核身份 1</span><span class="opt">学生</span><span class="opt">教师</span><span class="opt">商家</span><span class="opt">信誉过低</span></div><input class="input" style="width:200px" placeholder="搜索昵称 / 学号 / 工号"></div>
+<div class="grid" style="grid-template-columns:1.55fr 1fr;gap:18px">
+  <div class="card" style="padding:8px 12px 0"><table class="table">
+    <tr><th>用户</th><th>角色 / 标签</th><th>身份审核</th><th>信誉分</th><th>状态</th><th>操作</th></tr>
+    <tr><td><b>小明</b><div class="small muted">2024010101</div></td><td>学生 <span class="badge neutral">认证学生</span></td><td><span class="status ok">已通过</span></td><td><b class="tnum">100</b> <span class="badge good">良好</span></td><td><span class="status ok">正常</span></td><td class="small"><a class="link">调分</a> · <a class="link" style="color:var(--bad)">停用</a></td></tr>
+    <tr><td><b>小红</b><div class="small muted">2024010102</div></td><td>学生</td><td><span class="status ok">已通过</span></td><td><b class="tnum">55</b> <span class="badge warn">信誉较低</span></td><td><span class="status ok">正常</span></td><td class="small"><a class="link">调分</a> · <a class="link" style="color:var(--bad)">停用</a></td></tr>
+    <tr><td><b>小刚</b><div class="small muted">2024010103</div></td><td>学生</td><td><span class="status ok">已通过</span></td><td><b class="tnum">30</b> <span class="badge bad">信誉过低</span></td><td><span class="status ok">正常</span></td><td class="small"><a class="link">调分</a> · <a class="link" style="color:var(--bad)">停用</a></td></tr>
+    <tr style="background:#FBFAF6"><td><b>张老师</b><div class="small muted">T1001</div></td><td>教师 <span class="badge">教师 · 计算机学院</span></td><td><span class="status ok">已通过 · 绑定张伟</span></td><td><b class="tnum">100</b></td><td><span class="status ok">正常</span></td><td class="small"><a class="link">调分</a></td></tr>
+    <tr><td><b>奶茶店王姐</b><div class="small muted">商家</div></td><td>商家 <span class="badge accent">商家 · 一食堂奶茶店</span></td><td><span class="status ok">已通过 · 绑定店铺</span></td><td><b class="tnum">100</b></td><td><span class="status ok">正常</span></td><td class="small"><a class="link">调分</a></td></tr>
+    <tr><td><b>李老师（待审核）</b><div class="small muted">T1002</div></td><td>教师</td><td><span class="status wait">待审核（只读）</span></td><td><b class="tnum">100</b></td><td><span class="status ok">正常</span></td><td><button class="btn sm">审核绑定</button></td></tr>
+  </table></div>
+  <div>
+    <div class="card pad-sm" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between"><b>人工调分</b><span class="badge bad">−10</span></div><div class="field" style="margin-top:12px"><label>对象</label><input class="input" value="小刚（30 分）" readonly></div><div class="field"><label>原因（必填）</label><input class="input" value="恶意举报核实 −10"></div><button class="btn brand block sm">确认调分（写流水 + 日志）</button></div>
+    <div class="card pad-sm" style="margin-bottom:16px"><div class="h3">身份审核绑定</div><div class="small muted" style="margin-top:6px">教师：选择 teacher 档案绑定；商家：选择食堂 → 窗口 / 店铺绑定；审核通过前账号只读。</div></div>
+    <div class="card pad-sm"><div class="h3">信誉阈值</div><div class="small muted" style="margin-top:6px">≥80 良好 / 60–79 一般 / 40–59 较低（可评）/ &lt;40 过低（禁评）。扣分：驳回 −5、违规 −20/−40、伪造凭证 −20、恶意举报 −10、优质 +5、月度 +2。</div></div>
+  </div>
+</div></main></div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 17</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section><section class="screen" id="p18">
+<div class="screen-tag"><b><span class="num">18</span>统计报表与操作日志</b><span>审核员 / 管理员 · 结构化统计 + 审计</span></div>
+<header class="admin-bar">
+  <a class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><span class="brand-name">校园避雷针</span><span class="brand-sub">ADMIN</span></span></a>
+  <span class="crumb">统计报表与操作日志</span>
+  <div class="right"><span class="badge neutral">管理员 · GXZUY</span><a class="avatar">管</a></div>
+</header><div class="admin-shell"><aside class="side"><div class="group">运营</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>工作台</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6"/></svg><span>凭证审核</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.5 4L16 12H5"/></svg><span>评价审核与举报</span></a><div class="group">内容</div><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg><span>基础档案管理</span></a><a class=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 20c-.2-2.6-1.3-4.2-3-5"/></svg><span>用户管理与信誉</span></a><a class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>统计报表与日志</span></a><div class="spacer"></div><div class="side-note"><b>AI 助手（预留）</b>默认关闭，不影响现有模块；开启后用于数据问答与审核辅助。</div></aside><main class="admin-main"><div class="grid g4" style="margin-bottom:18px"><div class="kpi"><div class="l">已发布学生评价</div><div class="n tnum">1,204</div><div class="d">本周 +86</div></div><div class="kpi"><div class="l">凭证核实通过率</div><div class="n tnum">92%</div><div class="d">驳回 3 条</div></div><div class="kpi"><div class="l">举报成立率</div><div class="n tnum">18%</div><div class="d">本月 11 起</div></div><div class="kpi"><div class="l">平均信誉分</div><div class="n tnum">88.6</div><div class="d">禁评 2 人</div></div></div>
+<div class="grid g2" style="margin-bottom:18px">
+  <div class="card pad"><div class="h3" style="margin-bottom:10px">评分分布 <span class="small muted">学生评价</span></div><div class="bars"><div class="bar"><span>5 星</span><span class="track"><i style="width:52%"></i></span><span class="tnum">52%</span></div><div class="bar"><span>4 星</span><span class="track"><i style="width:28%"></i></span><span class="tnum">28%</span></div><div class="bar"><span>3 星</span><span class="track"><i style="width:12%"></i></span><span class="tnum">12%</span></div><div class="bar"><span>2 星</span><span class="track"><i style="width:5%"></i></span><span class="tnum">5%</span></div><div class="bar"><span>1 星</span><span class="track"><i style="width:3%"></i></span><span class="tnum">3%</span></div></div></div>
+  <div class="card pad"><div class="h3" style="margin-bottom:10px">各食堂好评率 <span class="small muted">推荐率 = 综合分 ≥4.0 占比</span></div><div class="bars"><div class="bar"><span>一食堂</span><span class="track"><i style="width:82%"></i></span><span class="tnum">82%</span></div><div class="bar"><span>二食堂</span><span class="track"><i style="width:74%"></i></span><span class="tnum">74%</span></div><div class="bar"><span>奶茶店</span><span class="track"><i style="width:80%"></i></span><span class="tnum">80%</span></div></div><div class="small muted" style="margin-top:10px">数据来自结构化接口 /admin/stats/overview，后续 AI 助手可直接复用。</div></div>
+</div>
+<div class="card" style="padding:8px 12px 0"><div class="sec-head" style="margin:12px 4px"><div class="h3">操作日志</div><span class="small muted">最近操作</span></div><table class="table"><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th><th>IP</th></tr><tr><td class="tnum">12-15 10:32</td><td>审核员小周</td><td><span class="badge">AUDIT_PROOF</span></td><td>凭证 #12</td><td class="small">通过菜品凭证 DD-20261215-101</td><td class="tnum">127.0.0.1</td></tr><tr><td class="tnum">12-15 10:20</td><td>管理员</td><td><span class="badge">APPEAL_HANDLE</span></td><td>上诉 #2</td><td class="small">驳回上诉（材料不足）</td><td class="tnum">127.0.0.1</td></tr><tr><td class="tnum">12-15 09:55</td><td>审核员小周</td><td><span class="badge">AUDIT_REVIEW</span></td><td>课程评价 #1</td><td class="small">审核通过</td><td class="tnum">127.0.0.1</td></tr><tr><td class="tnum">12-15 09:30</td><td>管理员</td><td><span class="badge">CREDIT_ADJUST</span></td><td>用户 #5</td><td class="small">恶意举报 −10</td><td class="tnum">127.0.0.1</td></tr><tr><td class="tnum">12-15 09:12</td><td>张老师</td><td><span class="badge neutral">PIN</span></td><td>课程评价 #1</td><td class="small">置顶课程评价</td><td class="tnum">127.0.0.1</td></tr></table></div></main></div>
+<div class="footer"><span>校园避雷针 · 原型 V2 · 页面 18</span><span>静态演示 · 数据为演示数据 · 2026-12-15</span></div>
+</section>
+</body></html>
