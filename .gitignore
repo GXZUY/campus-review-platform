@@ -1,0 +1,11 @@
+target/
+*.class
+*.war
+*.log
+.idea/
+*.iml
+*.run.xml
+out/
+uploads/
+src/main/resources/db.properties
+.DS_Store

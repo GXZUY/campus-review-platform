@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>校园避雷针 · 数据库设计文档</title>
+<style>@page { size: A4; margin: 18mm 16mm; }
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:10.5pt;line-height:1.75;color:#17252a;max-width:1000px;margin:0 auto;padding:24px}
+h1{font-size:22pt;text-align:center;margin:18px 0 6px}
+.sub{text-align:center;color:#555;font-size:11pt;margin-bottom:22px}
+h2{font-size:15pt;border-left:5px solid #4f46e5;padding-left:10px;margin:26px 0 10px}
+h3{font-size:12pt;margin:20px 0 8px;color:#3730a3}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:9.3pt}
+th,td{border:1px solid #9aa9b8;padding:4px 6px;vertical-align:top}
+th{background:#eef2ff;font-weight:700}
+tr:nth-child(even) td{background:#fafbff}
+.info td{background:#fff !important}
+.note{background:#f5f7ff;border:1px solid #dbe2f4;border-radius:6px;padding:10px 12px;font-size:9.5pt;color:#334}
+.er{width:100%;border:1px solid #dbe2f4;border-radius:6px;margin:8px 0}
+.small{font-size:9pt;color:#667}
+.pagebreak{page-break-before:always}
+ul,ol{margin:6px 0 10px 22px}
+code{background:#f1f5f9;padding:1px 4px;border-radius:4px}</style></head><body>
+<h1>校园避雷针——大学课程与食堂点评社区</h1>
+<div class="sub">数据库设计文档 · 概念模型与逻辑模型（V1.0 · 2026-12-15）</div>
+<table class="info">
+  <tr><th style="width:18%">文档版本</th><td>V1.0（2026-12-15）</td><th style="width:18%">课程</th><td>Web 应用开发实训</td></tr>
+  <tr><th>项目名称</th><td>校园避雷针——大学课程与食堂点评社区</td><th>小组</th><td>徐豪杰（组长）、刘文浩、朱俊颖</td></tr>
+  <tr><th>技术约束</th><td colspan="3">Servlet 3.1 + JSP + JavaBean + JDBC；MySQL 8.0；Tomcat 9；数据库 campus_review；不使用 Spring / MyBatis / Hibernate 等后端框架</td></tr>
+</table>
+
+<h2>1. 设计说明</h2>
+<p>本系统围绕“认证学生—教师—商家—审核员—管理员”五类持久化角色设计（游客不落库）。核心业务闭环：注册认证 → 提交购买凭证 → 平台核实 → 学生四维/三维评分评价（或教师/商家无评分文字评论）→ 先审后发 → 点赞/追评 → 举报/上诉 → 信誉分变动与标签/禁评 → 榜单与统计。</p>
+<p>设计原则：</p>
+<ul>
+  <li><b>凭证驱动评价</b>：课程与菜品都要“购买凭证已核实通过”才能评价；凭证、评价状态机分离且可追溯。</li>
+  <li><b>评分只归学生</b>：评价表用 author_type + is_related 区分学生评价与教师/商家评论；评分字段可空并在业务层强校验。</li>
+  <li><b>可信治理</b>：信誉分流水 credit_log、举报/上诉 report、操作日志 operation_log 三本账全程留痕。</li>
+  <li><b>多态逻辑外键</b>：purchase_proof.target_id、review_reply/review_like/report 的 target_id 为逻辑外键，Service 校验归属与存在性。</li>
+  <li><b>安全</b>：PBKDF2-HMAC-SHA256 加盐；SQL 参数化；权限在 Filter + Service 双层校验；上传图片随机命名、非 Web 目录、受控输出。</li>
+</ul>
+
+<h2>2. 概念模型（E-R 图）</h2>
+<img class="er" src="ER图-概念.png" alt="概念模型 E-R 图">
+<p class="small">图 2-1 概念模型 E-R 图（15 个实体；属性级定义见第 3 节）。</p>
+<h3>2.1 实体说明</h3>
+<table><tr><th style="width:6%">序号</th><th style="width:24%">实体</th><th>说明</th></tr>
+<tr><td>1</td><td>用户 USER</td><td>学生/教师/商家/审核员/管理员账号；含信誉分、身份审核与绑定。</td></tr>
+<tr><td>2</td><td>教师档案 TEACHER</td><td>教师基础信息；教师账号绑定后显示「教师·学院」标签。</td></tr>
+<tr><td>3</td><td>课程 COURSE</td><td>课程号、名称、学院、学分、主讲教师、学期。</td></tr>
+<tr><td>4</td><td>食堂 CANTEEN</td><td>食堂基础信息。</td></tr>
+<tr><td>5</td><td>经营点 VENDOR</td><td>食堂内的独立窗口（1）或店铺（2），canteen_id 必填。</td></tr>
+<tr><td>6</td><td>菜品 DISH</td><td>挂在窗口/店铺下；同名菜在不同窗口是独立记录。</td></tr>
+<tr><td>7</td><td>购买凭证 PURCHASE_PROOF</td><td>课程选课凭证或菜品消费凭证：编号、日期、金额、截图、核实状态。</td></tr>
+<tr><td>8</td><td>课程评价 COURSE_REVIEW</td><td>学生四维评分（给分/作业量/点名/收获）与教师关联方文字评论。</td></tr>
+<tr><td>9</td><td>菜品评价 DISH_REVIEW</td><td>学生三维评分（口味/分量/性价比）与商家关联方文字评论。</td></tr>
+<tr><td>10</td><td>追评/回复 REVIEW_REPLY</td><td>评价下的追评（≤2 次），需审核。</td></tr>
+<tr><td>11</td><td>点赞 REVIEW_LIKE</td><td>登录用户对已发布评价点赞（一人一次，可取消）。</td></tr>
+<tr><td>12</td><td>举报与上诉 REPORT</td><td>biz_type 区分举报/上诉；含材料截图、处理状态与结果。</td></tr>
+<tr><td>13</td><td>标签 TAG</td><td>课程/菜品预置标签字典。</td></tr>
+<tr><td>14</td><td>信誉分流水 CREDIT_LOG</td><td>每次加分/扣分记录（变动值、余额、原因、关联业务）。</td></tr>
+<tr><td>15</td><td>操作日志 OPERATION_LOG</td><td>关键操作审计：操作人、动作、对象、IP、时间。</td></tr>
+</table>
+<h3>2.2 主要关系</h3>
+<table><tr><th>关系</th><th>基数</th><th>说明</th></tr>
+<tr><td>user — purchase_proof</td><td>1 : N</td><td>学生提交凭证；同一用户对同一对象仅一条（唯一键）。</td></tr>
+<tr><td>user — course_review / dish_review</td><td>1 : N</td><td>一人一对象一评（唯一键）；教师/商家也可发无评分评论。</td></tr>
+<tr><td>course — course_review</td><td>1 : N</td><td>课程下的评价/评论。</td></tr>
+<tr><td>dish — dish_review</td><td>1 : N</td><td>菜品下的评价/评论。</td></tr>
+<tr><td>canteen — vendor</td><td>1 : N</td><td>窗口（1）与店铺（2）都在食堂下。</td></tr>
+<tr><td>vendor — dish</td><td>1 : N</td><td>菜品挂在窗口/店铺下（同名菜可跨窗口多条）。</td></tr>
+<tr><td>teacher — course</td><td>1 : N</td><td>第一版一课程一主讲教师。</td></tr>
+<tr><td>purchase_proof — review</td><td>1 : N</td><td>学生评价/非关联方凭证评论关联已通过凭证。</td></tr>
+<tr><td>review — review_reply / review_like / report</td><td>1 : N</td><td>逻辑外键（review_type + review_id）。</td></tr>
+<tr><td>user — credit_log / operation_log</td><td>1 : N</td><td>信誉分流水与操作日志。</td></tr>
+</table>
+
+<h2>3. 数据表定义（15 张）</h2>
+<h3>3.1 user（用户）</h3>
+<p class="small">学生/教师/商家/审核员/管理员统一账号；含信誉分、身份审核与绑定。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>username</code></td><td>VARCHAR(50)</td><td>否</td><td></td><td>登录账号，唯一</td></tr>
+<tr><td><code>password_hash</code></td><td>VARCHAR(128)</td><td>否</td><td></td><td>PBKDF2-HMAC-SHA256 哈希（Base64）</td></tr>
+<tr><td><code>salt</code></td><td>VARCHAR(64)</td><td>否</td><td></td><td>随机盐（Base64）</td></tr>
+<tr><td><code>nickname</code></td><td>VARCHAR(50)</td><td>否</td><td></td><td>昵称</td></tr>
+<tr><td><code>role_code</code></td><td>VARCHAR(16)</td><td>否</td><td>STUDENT</td><td>STUDENT/TEACHER/MERCHANT/REVIEWER/ADMIN</td></tr>
+<tr><td><code>student_no</code></td><td>VARCHAR(30)</td><td>是</td><td>NULL</td><td>学号（教师账号填工号），唯一</td></tr>
+<tr><td><code>college</code></td><td>VARCHAR(50)</td><td>是</td><td>NULL</td><td>学院</td></tr>
+<tr><td><code>major</code></td><td>VARCHAR(50)</td><td>是</td><td>NULL</td><td>专业/教研室</td></tr>
+<tr><td><code>grade</code></td><td>VARCHAR(20)</td><td>是</td><td>NULL</td><td>年级</td></tr>
+<tr><td><code>teacher_id</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>教师账号绑定 teacher.id</td></tr>
+<tr><td><code>vendor_id</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>商家账号绑定 vendor.id</td></tr>
+<tr><td><code>verify_status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>0待审核 1已通过 2已驳回</td></tr>
+<tr><td><code>credit_score</code></td><td>INT</td><td>否</td><td>100</td><td>信誉分 0–100</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1正常 0停用</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
+<tr><td><code>updated_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>更新时间</td></tr>
+</table>
+<h3>3.2 teacher（教师档案）</h3>
+<p class="small">教师基础信息；账号绑定后显示身份标签。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(50)</td><td>否</td><td></td><td>姓名</td></tr>
+<tr><td><code>title</code></td><td>VARCHAR(50)</td><td>是</td><td>NULL</td><td>职称</td></tr>
+<tr><td><code>college</code></td><td>VARCHAR(50)</td><td>否</td><td></td><td>所属学院</td></tr>
+<tr><td><code>description</code></td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>简介</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1正常 0停用</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
+</table>
+<h3>3.3 course（课程档案）</h3>
+<p class="small">课程信息；第一版一课程一主讲教师；term 区分学期。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>course_code</code></td><td>VARCHAR(30)</td><td>否</td><td></td><td>课程号（与 term 联合唯一）</td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(100)</td><td>否</td><td></td><td>课程名称</td></tr>
+<tr><td><code>college</code></td><td>VARCHAR(50)</td><td>否</td><td></td><td>开课学院</td></tr>
+<tr><td><code>credit</code></td><td>DECIMAL(3,1)</td><td>否</td><td>2.0</td><td>学分</td></tr>
+<tr><td><code>teacher_id</code></td><td>BIGINT</td><td>否</td><td></td><td>主讲教师 teacher.id（FK）</td></tr>
+<tr><td><code>term</code></td><td>VARCHAR(30)</td><td>否</td><td></td><td>开课学期 如 2026-2027-1</td></tr>
+<tr><td><code>category</code></td><td>VARCHAR(30)</td><td>是</td><td>NULL</td><td>专业课/公共课/选修课</td></tr>
+<tr><td><code>description</code></td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>课程简介</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1正常 0停用</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
+</table>
+<h3>3.4 canteen（食堂）</h3>
+<p class="small">食堂基础信息；窗口与店铺均归属食堂。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(60)</td><td>否</td><td></td><td>食堂名称（唯一）</td></tr>
+<tr><td><code>campus</code></td><td>VARCHAR(50)</td><td>否</td><td></td><td>校区/区域</td></tr>
+<tr><td><code>floors</code></td><td>TINYINT</td><td>否</td><td>1</td><td>楼层数</td></tr>
+<tr><td><code>location</code></td><td>VARCHAR(100)</td><td>是</td><td>NULL</td><td>位置说明</td></tr>
+<tr><td><code>description</code></td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>简介</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1正常 0停用</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
+</table>
+<h3>3.5 vendor（经营点（窗口/店铺））</h3>
+<p class="small">食堂内的独立窗口（vendor_type=1）或店铺（vendor_type=2）；canteen_id 必填。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>canteen_id</code></td><td>BIGINT</td><td>否</td><td></td><td>所属食堂（FK）</td></tr>
+<tr><td><code>vendor_type</code></td><td>TINYINT</td><td>否</td><td></td><td>1=独立窗口 2=店铺</td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(60)</td><td>否</td><td></td><td>窗口名/店铺名</td></tr>
+<tr><td><code>floor</code></td><td>TINYINT</td><td>否</td><td>1</td><td>所在楼层</td></tr>
+<tr><td><code>position</code></td><td>VARCHAR(60)</td><td>是</td><td>NULL</td><td>位置（如 一楼东侧）</td></tr>
+<tr><td><code>category</code></td><td>VARCHAR(30)</td><td>是</td><td>NULL</td><td>品类：自选/面食/奶茶/炸鸡…</td></tr>
+<tr><td><code>description</code></td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>简介</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1营业 0停用</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
+</table>
+<h3>3.6 dish（菜品）</h3>
+<p class="small">菜品挂在窗口/店铺下；同名菜在不同窗口是两条独立记录（name 不做全局唯一）。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>vendor_id</code></td><td>BIGINT</td><td>否</td><td></td><td>所属窗口/店铺（FK）</td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(60)</td><td>否</td><td></td><td>菜品名称</td></tr>
+<tr><td><code>price</code></td><td>DECIMAL(6,2)</td><td>否</td><td>0.00</td><td>参考价格</td></tr>
+<tr><td><code>category</code></td><td>VARCHAR(30)</td><td>是</td><td>NULL</td><td>菜品分类</td></tr>
+<tr><td><code>description</code></td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>简介</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1在售 0停用</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
+</table>
+<h3>3.7 purchase_proof（购买凭证）</h3>
+<p class="small">课程=选课凭证，菜品=消费凭证；由平台审核员核实；撤销仅管理员。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>user_id</code></td><td>BIGINT</td><td>否</td><td></td><td>提交学生（FK）</td></tr>
+<tr><td><code>target_type</code></td><td>VARCHAR(10)</td><td>否</td><td></td><td>COURSE / DISH</td></tr>
+<tr><td><code>target_id</code></td><td>BIGINT</td><td>否</td><td></td><td>课程 id 或菜品 id（逻辑外键）</td></tr>
+<tr><td><code>proof_no</code></td><td>VARCHAR(80)</td><td>否</td><td></td><td>凭证编号（订单号/选课记录号）</td></tr>
+<tr><td><code>consume_date</code></td><td>DATE</td><td>是</td><td>NULL</td><td>消费/选课日期</td></tr>
+<tr><td><code>amount</code></td><td>DECIMAL(8,2)</td><td>是</td><td>NULL</td><td>金额（课程可空）</td></tr>
+<tr><td><code>proof_image</code></td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>凭证截图路径（仅审核员/管理员可读）</td></tr>
+<tr><td><code>remark</code></td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>备注</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>0</td><td>0待核实 1已通过 2已驳回 3已撤销</td></tr>
+<tr><td><code>reject_reason</code></td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>驳回原因</td></tr>
+<tr><td><code>handled_by</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>处理人</td></tr>
+<tr><td><code>handle_time</code></td><td>DATETIME</td><td>是</td><td>NULL</td><td>处理时间</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>提交时间</td></tr>
+<tr><td><code>updated_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>更新时间</td></tr>
+</table>
+<h3>3.8 course_review（课程评价/评论）</h3>
+<p class="small">学生四维评分（1–5）；教师/商家为无评分文字评论（is_related 区分是否关联对象）。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>course_id</code></td><td>BIGINT</td><td>否</td><td></td><td>课程 id（FK）</td></tr>
+<tr><td><code>user_id</code></td><td>BIGINT</td><td>否</td><td></td><td>作者 id（FK）</td></tr>
+<tr><td><code>proof_id</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>凭证 id（学生与非关联方评论必填；关联方评论为空）</td></tr>
+<tr><td><code>author_type</code></td><td>VARCHAR(10)</td><td>否</td><td>STUDENT</td><td>STUDENT/TEACHER/MERCHANT</td></tr>
+<tr><td><code>is_related</code></td><td>TINYINT</td><td>否</td><td>0</td><td>1=关联对象评论 0=普通</td></tr>
+<tr><td><code>score_give</code></td><td>TINYINT</td><td>是</td><td>NULL</td><td>给分 1–5（仅学生）</td></tr>
+<tr><td><code>score_work</code></td><td>TINYINT</td><td>是</td><td>NULL</td><td>作业量 1–5（仅学生）</td></tr>
+<tr><td><code>score_call</code></td><td>TINYINT</td><td>是</td><td>NULL</td><td>点名 1–5（仅学生）</td></tr>
+<tr><td><code>score_gain</code></td><td>TINYINT</td><td>是</td><td>NULL</td><td>收获 1–5（仅学生）</td></tr>
+<tr><td><code>content</code></td><td>VARCHAR(1000)</td><td>否</td><td></td><td>评价正文 10–1000 字</td></tr>
+<tr><td><code>tags</code></td><td>VARCHAR(200)</td><td>是</td><td>NULL</td><td>标签，逗号分隔 tag.name，最多 3 个</td></tr>
+<tr><td><code>is_anonymous</code></td><td>TINYINT</td><td>否</td><td>0</td><td>1 匿名（仅学生）</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>0</td><td>0待审核 1已发布 2已驳回 3已隐藏 4已删除</td></tr>
+<tr><td><code>like_count</code></td><td>INT</td><td>否</td><td>0</td><td>点赞数</td></tr>
+<tr><td><code>is_pinned</code></td><td>TINYINT</td><td>否</td><td>0</td><td>1 置顶</td></tr>
+<tr><td><code>pinned_by</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>置顶操作人（关联教师）</td></tr>
+<tr><td><code>pinned_at</code></td><td>DATETIME</td><td>是</td><td>NULL</td><td>置顶时间</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>发布时间</td></tr>
+<tr><td><code>updated_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>更新时间</td></tr>
+</table>
+<h3>3.9 dish_review（菜品评价/评论）</h3>
+<p class="small">学生三维评分；教师/商家无评分文字评论；结构与 course_review 对称。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>dish_id</code></td><td>BIGINT</td><td>否</td><td></td><td>菜品 id（FK）</td></tr>
+<tr><td><code>user_id</code></td><td>BIGINT</td><td>否</td><td></td><td>作者 id（FK）</td></tr>
+<tr><td><code>proof_id</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>凭证 id</td></tr>
+<tr><td><code>author_type</code></td><td>VARCHAR(10)</td><td>否</td><td>STUDENT</td><td>STUDENT/TEACHER/MERCHANT</td></tr>
+<tr><td><code>is_related</code></td><td>TINYINT</td><td>否</td><td>0</td><td>1=关联对象评论</td></tr>
+<tr><td><code>score_taste</code></td><td>TINYINT</td><td>是</td><td>NULL</td><td>口味 1–5（仅学生）</td></tr>
+<tr><td><code>score_portion</code></td><td>TINYINT</td><td>是</td><td>NULL</td><td>分量 1–5（仅学生）</td></tr>
+<tr><td><code>score_value</code></td><td>TINYINT</td><td>是</td><td>NULL</td><td>性价比 1–5（仅学生）</td></tr>
+<tr><td><code>price_paid</code></td><td>DECIMAL(6,2)</td><td>是</td><td>NULL</td><td>实付价格</td></tr>
+<tr><td><code>content</code></td><td>VARCHAR(1000)</td><td>否</td><td></td><td>评价正文</td></tr>
+<tr><td><code>tags</code></td><td>VARCHAR(200)</td><td>是</td><td>NULL</td><td>标签，逗号分隔</td></tr>
+<tr><td><code>is_anonymous</code></td><td>TINYINT</td><td>否</td><td>0</td><td>1 匿名（仅学生）</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>0</td><td>0待审核 1已发布 2已驳回 3已隐藏 4已删除</td></tr>
+<tr><td><code>like_count</code></td><td>INT</td><td>否</td><td>0</td><td>点赞数</td></tr>
+<tr><td><code>is_pinned</code></td><td>TINYINT</td><td>否</td><td>0</td><td>1 置顶</td></tr>
+<tr><td><code>pinned_by</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>置顶操作人（关联商家）</td></tr>
+<tr><td><code>pinned_at</code></td><td>DATETIME</td><td>是</td><td>NULL</td><td>置顶时间</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>发布时间</td></tr>
+<tr><td><code>updated_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>更新时间</td></tr>
+</table>
+<h3>3.10 review_reply（追评/回复）</h3>
+<p class="small">评价下的追评（is_append=1，仅作者，≤2 次）；review_type+review_id 为逻辑外键。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>review_type</code></td><td>VARCHAR(10)</td><td>否</td><td></td><td>COURSE / DISH</td></tr>
+<tr><td><code>review_id</code></td><td>BIGINT</td><td>否</td><td></td><td>评价 id（逻辑外键）</td></tr>
+<tr><td><code>user_id</code></td><td>BIGINT</td><td>否</td><td></td><td>作者（FK）</td></tr>
+<tr><td><code>content</code></td><td>VARCHAR(500)</td><td>否</td><td></td><td>内容</td></tr>
+<tr><td><code>is_append</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1追评 0回复</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>0</td><td>0待审核 1已发布 2已驳回 3已隐藏</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>时间</td></tr>
+</table>
+<h3>3.11 review_like（点赞）</h3>
+<p class="small">同一用户对同一评价只能点一次（唯一键），toggle 取消。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>review_type</code></td><td>VARCHAR(10)</td><td>否</td><td></td><td>COURSE / DISH</td></tr>
+<tr><td><code>review_id</code></td><td>BIGINT</td><td>否</td><td></td><td>评价 id（逻辑外键）</td></tr>
+<tr><td><code>user_id</code></td><td>BIGINT</td><td>否</td><td></td><td>点赞人（FK）</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>时间</td></tr>
+</table>
+<h3>3.12 report（举报与上诉）</h3>
+<p class="small">biz_type 区分举报/上诉；target_type 区分课程评价/菜品评价/凭证/信誉流水（逻辑外键）。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>biz_type</code></td><td>VARCHAR(10)</td><td>否</td><td></td><td>REPORT=举报 APPEAL=上诉</td></tr>
+<tr><td><code>target_type</code></td><td>VARCHAR(16)</td><td>否</td><td></td><td>COURSE_REVIEW/DISH_REVIEW/PROOF/CREDIT_LOG</td></tr>
+<tr><td><code>target_id</code></td><td>BIGINT</td><td>否</td><td></td><td>目标 id</td></tr>
+<tr><td><code>reporter_id</code></td><td>BIGINT</td><td>否</td><td></td><td>提交人（FK）</td></tr>
+<tr><td><code>reason_type</code></td><td>VARCHAR(30)</td><td>否</td><td></td><td>理由类型</td></tr>
+<tr><td><code>detail</code></td><td>VARCHAR(1000)</td><td>是</td><td>NULL</td><td>补充说明</td></tr>
+<tr><td><code>evidence</code></td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>核实材料说明（上诉）</td></tr>
+<tr><td><code>evidence_image</code></td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>核实材料截图（上诉）</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>0</td><td>0待处理 1成立 2不成立</td></tr>
+<tr><td><code>handled_by</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>处理人</td></tr>
+<tr><td><code>handle_time</code></td><td>DATETIME</td><td>是</td><td>NULL</td><td>处理时间</td></tr>
+<tr><td><code>result</code></td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>处理结果说明</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>提交时间</td></tr>
+</table>
+<h3>3.13 tag（标签字典）</h3>
+<p class="small">课程/菜品预置标签；评价里用逗号分隔保存名称。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(30)</td><td>否</td><td></td><td>标签名（与 target_type 联合唯一）</td></tr>
+<tr><td><code>target_type</code></td><td>VARCHAR(10)</td><td>否</td><td></td><td>COURSE / DISH</td></tr>
+<tr><td><code>sort</code></td><td>INT</td><td>否</td><td>0</td><td>排序</td></tr>
+<tr><td><code>status</code></td><td>TINYINT</td><td>否</td><td>1</td><td>1启用 0停用</td></tr>
+</table>
+<h3>3.14 credit_log（信誉分流水）</h3>
+<p class="small">每次信誉分变动一条记录（系统自动或管理员操作）。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>user_id</code></td><td>BIGINT</td><td>否</td><td></td><td>用户（FK）</td></tr>
+<tr><td><code>delta</code></td><td>INT</td><td>否</td><td></td><td>变动值（正加负减）</td></tr>
+<tr><td><code>balance_after</code></td><td>INT</td><td>否</td><td></td><td>变动后余额</td></tr>
+<tr><td><code>reason</code></td><td>VARCHAR(100)</td><td>否</td><td></td><td>原因</td></tr>
+<tr><td><code>ref_type</code></td><td>VARCHAR(20)</td><td>是</td><td>NULL</td><td>REVIEW/PROOF/REPORT/APPEAL/MONTHLY</td></tr>
+<tr><td><code>ref_id</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>关联业务 id</td></tr>
+<tr><td><code>operator_id</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>操作人（系统自动为空）</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>时间</td></tr>
+</table>
+<h3>3.15 operation_log（操作日志）</h3>
+<p class="small">关键操作审计（登录、审核、置顶、上诉、调分、档案、AI 查询等）。</p>
+<table><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th style="width:8%">可空</th><th style="width:16%">默认</th><th>说明</th></tr>
+<tr><td><code>id</code></td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td><code>operator_id</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>操作人（系统为空）</td></tr>
+<tr><td><code>action</code></td><td>VARCHAR(50)</td><td>否</td><td></td><td>动作</td></tr>
+<tr><td><code>target_type</code></td><td>VARCHAR(30)</td><td>是</td><td>NULL</td><td>目标类型</td></tr>
+<tr><td><code>target_id</code></td><td>BIGINT</td><td>是</td><td>NULL</td><td>目标 id</td></tr>
+<tr><td><code>detail</code></td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>详情</td></tr>
+<tr><td><code>ip</code></td><td>VARCHAR(45)</td><td>是</td><td>NULL</td><td>来源 IP</td></tr>
+<tr><td><code>created_at</code></td><td>DATETIME</td><td>否</td><td>CURRENT_TIMESTAMP</td><td>时间</td></tr>
+</table>
+<h2>4. 约束、索引与状态说明</h2>
+<h3>4.1 关键约束与索引</h3>
+<ul>
+<li><b>唯一约束：</b>user.username、user.student_no；course(course_code, term)；course_review(course_id,user_id)；dish_review(dish_id,user_id)；purchase_proof(user_id,target_type,target_id)；review_like(review_type,review_id,user_id)；tag(target_type,name)。</li>
+<li><b>检查约束：</b>角色枚举、信誉分 0–100、状态枚举、评分与 is_anonymous（业务层补充校验：学生必填评分、教师商家评分必须为空、学生匿名=1 才允许）。</li>
+<li><b>外键：</b>teacher_id→teacher、course→teacher、vendor→canteen、dish→vendor、user 绑定、proof/review/reply/like/report→user、review→course/dish、review→proof、report→reporter。</li>
+<li><b>逻辑外键（无 DB FK）：</b>purchase_proof.target_id、review_reply/review_like/report 的 target_id——Service 层校验存在性与归属，文档注明。</li>
+<li><b>并发：</b>状态流转使用条件更新（<code>UPDATE ... WHERE id=? AND status=旧值</code>）；<code>review_like</code> 唯一键防重复；<code>like_count</code> 原子增减；举报/审核/扣分/日志同一事务。</li>
+</ul>
+
+<h3>4.2 状态枚举</h3>
+<table><tr><th>字段</th><th>取值</th></tr>
+<tr><td>purchase_proof.status</td><td>0 待核实 / 1 已通过 / 2 已驳回 / 3 已撤销</td></tr>
+<tr><td>course_review.status、dish_review.status</td><td>0 待审核 / 1 已发布 / 2 已驳回 / 3 已隐藏 / 4 已删除</td></tr>
+<tr><td>review_reply.status</td><td>0 待审核 / 1 已发布 / 2 已驳回 / 3 已隐藏</td></tr>
+<tr><td>report.biz_type / status</td><td>REPORT 举报、APPEAL 上诉；0 待处理 / 1 成立 / 2 不成立</td></tr>
+<tr><td>user.role_code / verify_status / status</td><td>STUDENT/TEACHER/MERCHANT/REVIEWER/ADMIN；0 待审核 / 1 已通过 / 2 已驳回；1 正常 / 0 停用</td></tr>
+<tr><td>vendor.vendor_type</td><td>1 独立窗口 / 2 店铺（都归属 canteen）</td></tr>
+</table>
+<h3>4.3 脱敏与隐私字段</h3>
+<ul>
+<li>对外 JSON 永不返回：user_id（评价作者）、student_no、真实姓名、手机号、密码哈希/盐。</li>
+<li>匿名评价（is_anonymous=1）：对外统一输出「匿名同学」+ 信誉标签；不输出院系、年级、昵称、订单号、时分（仅日期）。</li>
+<li>凭证图片：不放在 Web 静态目录，经 <code>/admin/proofs/{id}/image</code> 受控输出，仅审核员/管理员可访问。</li>
+<li>后台查看/导出用户信息、调分、撤销凭证、处理上诉等操作写 operation_log。</li>
+</ul>
+
+<h2>5. 演示数据说明（seed-demo.sql）</h2>
+<ul>
+<li>账号 13 个（密码均为 123456，PBKDF2 加盐）：admin、reviewer、teacher01（教师·计算机学院）、merchant01（商家·一食堂奶茶店）、teacher02（待审核教师）、学生 xiaoming(100)/xiaohong(55)/xiaogang(30)/xiaoli(88)/xiaozhang(95)/xiaowang(72)/xiaochen(81)/xiaolin(64)。</li>
+<li>档案：3 位教师、5 门课程、2 个食堂、5 个经营点（3 个窗口 + 2 个店铺）、8 道菜品、20 个标签。</li>
+<li>25 条凭证（含 1 条待核实、1 条已驳回、多条已通过）；12 条课程评价（含 1 条待审、2 条教师关联方评论、置顶示例）；12 条菜品评价（含 1 条待审、1 条商家关联方评论、置顶示例）；1 条追评、10 条点赞。</li>
+<li>1 条待处理举报、1 条待处理上诉；6 条信誉流水（xiaohong→55、xiaogang→30）；6 条操作日志。</li>
+<li>榜单可直接演示：CS101 数据结构（5 条已发布学生评价）、MA101 高等数学（5 条）、红烧肉（5 条）、珍珠奶茶（5 条）。</li>
+</ul>
+
+<h2>6. 与接口、页面、测试的对应</h2>
+<table><tr><th>实体/表</th><th>主要接口</th><th>页面</th></tr>
+<tr><td>user + 信用</td><td>/portal/register, /portal/login, /portal/me, /admin/users/**</td><td>02 登录注册、12 个人中心、17 用户管理与信誉</td></tr>
+<tr><td>purchase_proof</td><td>/portal/proofs, /admin/proofs/**</td><td>09 提交购买凭证、14 凭证审核</td></tr>
+<tr><td>course + course_review</td><td>/portal/courses/**, /portal/course-reviews, /portal/reviews/**</td><td>03 课程列表、04 课程详情、10 发布评价</td></tr>
+<tr><td>canteen + vendor + dish + dish_review</td><td>/portal/canteens/**, /portal/vendors/**, /portal/dishes/**, /portal/dish-reviews</td><td>05 食堂列表、06 食堂详情、07 经营点详情、08 菜品详情、10 发布评价</td></tr>
+<tr><td>report + credit_log + operation_log</td><td>/portal/reports, /portal/appeals, /admin/reports/**, /admin/appeals/**, /admin/logs</td><td>12 个人中心、15 评价审核与举报处理（含上诉复核）、18 统计报表与操作日志</td></tr>
+<tr><td>tag / 榜单聚合</td><td>/portal/tags, /portal/rankings</td><td>01 首页、11 榜单、16 基础档案管理</td></tr>
+</table>
+</body></html>
