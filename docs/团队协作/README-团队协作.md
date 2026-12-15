@@ -19,7 +19,7 @@
 | 朱俊颖（17） | 组员 B | 餐饮与门户（首页、食堂列表/详情、经营点详情、菜品详情、菜品评价、商家评论、榜单、搜索、个人中心展示） |
 
 ## 3. 协作口径
-- 远程仓库：`git@github.com:GXZUY/community-mutual-aid.git` → 换题后**新仓库/新分支待组长建**；分支：`main`（可运行）、`dev`（集成）、`feature/姓名-模块`。
+- 远程仓库：`git@github.com:GXZUY/community-mutual-aid.git`；换题后新分支：`campus-review`（主，可运行/可演示）、`campus-review-dev`（开发集成）、`feature/姓名-模块`（旧题 `main`/`dev` 分支保留作历史）。
 - 合并：组员提 PR 到 `dev`，组长评审后合并；`main` 仅组长合并。
 - 提交规范、PR 模板见 `Git提交规范.md`、`pull_request_template.md`。
 - 文档先行：改字段/接口先改 `schema.sql` 和 `接口清单.md` 再改代码，须组长确认。
