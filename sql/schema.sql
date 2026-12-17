@@ -1,7 +1,8 @@
 -- ============================================================
--- 校园避雷针 · 大学课程与食堂点评社区 · 数据库建表脚本
+-- 校园智服 · 智慧校园综合服务平台（评价模块：校园避雷针）· 数据库建表脚本 V2.0
 -- 数据库：campus_review   MySQL 8.0 / utf8mb4
--- 说明：本脚本只建表（15 张），不删除已有表；重建请先手动 DROP DATABASE。
+-- 说明：本脚本只建表（23 张 = 原 15 表 + M3 增强 + 8 张新表），不删除已有表；重建请先手动 DROP DATABASE。
+-- 库名沿用 campus_review（兼容既有演示工程）；P0 板块 M1 账号 / M2 档案 / M3 评价 / M4 生活服务 / M5 资讯 / M6 消息 / M7 后台 / M8 看板。
 -- 约定：表名/字段小写下划线；主键 id；外键 xxx_id；字符集 utf8mb4；时间 DATETIME。
 -- ============================================================
 
@@ -138,6 +139,11 @@ CREATE TABLE IF NOT EXISTS purchase_proof (
   consume_date DATE DEFAULT NULL COMMENT '消费/选课日期',
   amount DECIMAL(8,2) DEFAULT NULL COMMENT '金额（课程可为空）',
   proof_image VARCHAR(255) DEFAULT NULL COMMENT '凭证截图路径（仅审核员/管理员可读）',
+  image_hash CHAR(32) DEFAULT NULL COMMENT '凭证截图 SHA-256 前32位',
+  fingerprint CHAR(32) DEFAULT NULL COMMENT '凭证指纹：sha256(target_type|target_id|proof_no|consume_date|amount|image_hash) 前32位',
+  precheck_score TINYINT NOT NULL DEFAULT 0 COMMENT '预审风险分 0-100',
+  precheck_result VARCHAR(12) NOT NULL DEFAULT 'MANUAL' COMMENT '预审结果：AUTO_PASS/MANUAL/REJECT',
+  precheck_reason VARCHAR(255) DEFAULT NULL COMMENT '预审命中原因',
   remark VARCHAR(255) DEFAULT NULL COMMENT '备注',
   status TINYINT NOT NULL DEFAULT 0 COMMENT '0待核实 1已通过 2已驳回 3已撤销',
   reject_reason VARCHAR(255) DEFAULT NULL COMMENT '驳回原因',
@@ -150,9 +156,13 @@ CREATE TABLE IF NOT EXISTS purchase_proof (
   KEY idx_proof_status (status),
   KEY idx_proof_target (target_type, target_id),
   KEY idx_proof_no (target_type, target_id, proof_no),
+  UNIQUE KEY uk_proof_fingerprint (fingerprint),
+  KEY idx_proof_precheck (precheck_result, precheck_score),
   CONSTRAINT fk_proof_user FOREIGN KEY (user_id) REFERENCES `user` (id),
   CONSTRAINT chk_proof_target CHECK (target_type IN ('COURSE','DISH')),
-  CONSTRAINT chk_proof_status CHECK (status IN (0,1,2,3))
+  CONSTRAINT chk_proof_status CHECK (status IN (0,1,2,3)),
+  CONSTRAINT chk_proof_precheck CHECK (precheck_result IN ('AUTO_PASS','MANUAL','REJECT')),
+  CONSTRAINT chk_proof_risk CHECK (precheck_score BETWEEN 0 AND 100)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='购买凭证';
 
 -- 8. 课程评价（学生四维评分；教师/商家为无评分文字评论）
@@ -175,6 +185,9 @@ CREATE TABLE IF NOT EXISTS course_review (
   is_pinned TINYINT NOT NULL DEFAULT 0 COMMENT '1置顶',
   pinned_by BIGINT DEFAULT NULL COMMENT '置顶操作人',
   pinned_at DATETIME DEFAULT NULL COMMENT '置顶时间',
+  weight DECIMAL(4,3) NOT NULL DEFAULT 1.000 COMMENT '可信权重 0.250-1.150（TrustRank）',
+  is_anomaly TINYINT NOT NULL DEFAULT 0 COMMENT '1=异常降权',
+  anomaly_reason VARCHAR(120) DEFAULT NULL COMMENT '异常原因：LOW_EFFORT/REPEAT_BURST/COLLUSION…',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (id),
@@ -186,7 +199,9 @@ CREATE TABLE IF NOT EXISTS course_review (
   CONSTRAINT fk_cr_proof FOREIGN KEY (proof_id) REFERENCES purchase_proof (id),
   CONSTRAINT chk_cr_author CHECK (author_type IN ('STUDENT','TEACHER','MERCHANT')),
   CONSTRAINT chk_cr_status CHECK (status IN (0,1,2,3,4)),
-  CONSTRAINT chk_cr_anon CHECK (is_anonymous IN (0,1))
+  CONSTRAINT chk_cr_anon CHECK (is_anonymous IN (0,1)),
+  CONSTRAINT chk_cr_anomaly CHECK (is_anomaly IN (0,1)),
+  CONSTRAINT chk_cr_weight CHECK (weight BETWEEN 0 AND 2)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='课程评价/关联方评论';
 
 -- 9. 菜品评价（学生三维评分；教师/商家为无评分文字评论）
@@ -209,6 +224,9 @@ CREATE TABLE IF NOT EXISTS dish_review (
   is_pinned TINYINT NOT NULL DEFAULT 0 COMMENT '1置顶',
   pinned_by BIGINT DEFAULT NULL COMMENT '置顶操作人',
   pinned_at DATETIME DEFAULT NULL COMMENT '置顶时间',
+  weight DECIMAL(4,3) NOT NULL DEFAULT 1.000 COMMENT '可信权重 0.250-1.150（TrustRank）',
+  is_anomaly TINYINT NOT NULL DEFAULT 0 COMMENT '1=异常降权',
+  anomaly_reason VARCHAR(120) DEFAULT NULL COMMENT '异常原因：LOW_EFFORT/REPEAT_BURST/COLLUSION…',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (id),
@@ -220,7 +238,9 @@ CREATE TABLE IF NOT EXISTS dish_review (
   CONSTRAINT fk_dr_proof FOREIGN KEY (proof_id) REFERENCES purchase_proof (id),
   CONSTRAINT chk_dr_author CHECK (author_type IN ('STUDENT','TEACHER','MERCHANT')),
   CONSTRAINT chk_dr_status CHECK (status IN (0,1,2,3,4)),
-  CONSTRAINT chk_dr_anon CHECK (is_anonymous IN (0,1))
+  CONSTRAINT chk_dr_anon CHECK (is_anonymous IN (0,1)),
+  CONSTRAINT chk_dr_anomaly CHECK (is_anomaly IN (0,1)),
+  CONSTRAINT chk_dr_weight CHECK (weight BETWEEN 0 AND 2)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='菜品评价/关联方评论';
 
 -- 10. 追评与回复
@@ -270,6 +290,10 @@ CREATE TABLE IF NOT EXISTS report (
   handled_by BIGINT DEFAULT NULL COMMENT '处理人（审核员处理举报 / 管理员处理上诉）',
   handle_time DATETIME DEFAULT NULL COMMENT '处理时间',
   result VARCHAR(500) DEFAULT NULL COMMENT '处理结果说明',
+  priority TINYINT NOT NULL DEFAULT 2 COMMENT '优先级：1高 2中 3低',
+  due_at DATETIME DEFAULT NULL COMMENT 'SLA 到期时间',
+  appeal_result TINYINT DEFAULT NULL COMMENT '复核结果：1维持原判 2改判通过 3发回重审',
+  handler_note VARCHAR(255) DEFAULT NULL COMMENT '复核依据/处理备注',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '提交时间',
   PRIMARY KEY (id),
   KEY idx_report_biz_status (biz_type, status),
@@ -277,8 +301,10 @@ CREATE TABLE IF NOT EXISTS report (
   KEY idx_report_reporter (reporter_id),
   CONSTRAINT fk_report_reporter FOREIGN KEY (reporter_id) REFERENCES `user` (id),
   CONSTRAINT chk_report_biz CHECK (biz_type IN ('REPORT','APPEAL')),
-  CONSTRAINT chk_report_target CHECK (target_type IN ('COURSE_REVIEW','DISH_REVIEW','PROOF','CREDIT_LOG')),
-  CONSTRAINT chk_report_status CHECK (status IN (0,1,2))
+  CONSTRAINT chk_report_target CHECK (target_type IN ('COURSE_REVIEW','DISH_REVIEW','PROOF','CREDIT_LOG','LOST_FOUND','SECOND_HAND','ACTIVITY')),
+  CONSTRAINT chk_report_status CHECK (status IN (0,1,2)),
+  CONSTRAINT chk_report_priority CHECK (priority IN (1,2,3)),
+  CONSTRAINT chk_report_appeal CHECK (appeal_result IS NULL OR appeal_result IN (1,2,3))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='举报与上诉';
 
 -- 13. 标签字典（含用户自定义候选标签，采用次数达标后转正）
@@ -310,7 +336,7 @@ CREATE TABLE IF NOT EXISTS credit_log (
   delta INT NOT NULL COMMENT '变动值（正加负减）',
   balance_after INT NOT NULL COMMENT '变动后余额',
   reason VARCHAR(100) NOT NULL COMMENT '原因',
-  ref_type VARCHAR(20) DEFAULT NULL COMMENT '关联业务类型：REVIEW/PROOF/REPORT/APPEAL/MONTHLY',
+  ref_type VARCHAR(20) DEFAULT NULL COMMENT '关联业务类型：REVIEW/PROOF/REPORT/APPEAL/MONTHLY/LOST_FOUND/ACTIVITY',
   ref_id BIGINT DEFAULT NULL COMMENT '关联业务 id',
   operator_id BIGINT DEFAULT NULL COMMENT '操作人（系统自动为空）',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '时间',
@@ -334,3 +360,169 @@ CREATE TABLE IF NOT EXISTS operation_log (
   KEY idx_op_operator (operator_id),
   KEY idx_op_action (action)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志';
+
+-- ============================================================
+-- V2.0 新增表（16–23）：M3 榜单快照 + M4 生活服务 + M5 资讯 + M6 消息
+-- ============================================================
+
+-- 16. 榜单快照（M3 / M8：后台重算后生成，前台榜单只读最近快照）
+CREATE TABLE IF NOT EXISTS rank_snapshot (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  period VARCHAR(12) NOT NULL COMMENT '周期：WEEK/MONTH/TERM/ALL',
+  target_type VARCHAR(10) NOT NULL COMMENT '对象类型：COURSE/DISH/VENDOR（VENDOR 含窗口与店铺）',
+  target_id BIGINT NOT NULL COMMENT '对象 id（逻辑外键）',
+  rank_no INT NOT NULL COMMENT '名次',
+  wr DECIMAL(6,3) NOT NULL COMMENT '贝叶斯加权分 WR',
+  rw DECIMAL(6,3) NOT NULL COMMENT '加权均分 R_w',
+  vw DECIMAL(8,3) NOT NULL COMMENT '有效权重数 v_w',
+  review_cnt INT NOT NULL DEFAULT 0 COMMENT '评价条数',
+  top_tag VARCHAR(60) DEFAULT NULL COMMENT '代表标签',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '快照生成时间',
+  PRIMARY KEY (id),
+  KEY idx_rank_query (period, target_type, rank_no),
+  KEY idx_rank_target (period, target_type, target_id),
+  CONSTRAINT chk_rank_period CHECK (period IN ('WEEK','MONTH','TERM','ALL')),
+  CONSTRAINT chk_rank_target CHECK (target_type IN ('COURSE','DISH','VENDOR'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='榜单快照';
+
+-- 17. 消息通知（M6 消息中心；所有模块共用）
+CREATE TABLE IF NOT EXISTS notification (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  user_id BIGINT NOT NULL COMMENT '接收用户',
+  type VARCHAR(30) NOT NULL COMMENT '类型：AUDIT/RESULT/CLAIM/SIGNUP/REPLY/ANNOUNCE/CREDIT/SYSTEM',
+  title VARCHAR(100) NOT NULL COMMENT '标题',
+  content VARCHAR(500) DEFAULT NULL COMMENT '正文摘要',
+  ref_type VARCHAR(30) DEFAULT NULL COMMENT '关联业务类型：REVIEW/PROOF/REPORT/LOST_FOUND/SECOND_HAND/ACTIVITY/ANNOUNCEMENT',
+  ref_id BIGINT DEFAULT NULL COMMENT '关联业务 id（逻辑外键）',
+  is_read TINYINT NOT NULL DEFAULT 0 COMMENT '0未读 1已读',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (id),
+  KEY idx_notify_user (user_id, is_read, created_at),
+  CONSTRAINT fk_notify_user FOREIGN KEY (user_id) REFERENCES `user` (id),
+  CONSTRAINT chk_notify_read CHECK (is_read IN (0,1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='消息通知';
+
+-- 18. 失物招领（M4 生活服务）
+CREATE TABLE IF NOT EXISTS lost_found (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  user_id BIGINT NOT NULL COMMENT '发布人',
+  title VARCHAR(100) NOT NULL COMMENT '标题（如：图书馆三楼捡到校园卡）',
+  item_type VARCHAR(20) NOT NULL DEFAULT '其他' COMMENT '类型：证件/电子产品/书籍/生活用品/其他',
+  description VARCHAR(1000) DEFAULT NULL COMMENT '描述',
+  place VARCHAR(100) NOT NULL COMMENT '地点',
+  found_time DATETIME DEFAULT NULL COMMENT '丢失/拾获时间',
+  image VARCHAR(255) DEFAULT NULL COMMENT '图片路径（非 Web 目录，受控输出）',
+  contact_hint VARCHAR(100) DEFAULT NULL COMMENT '联系提示（不明文展示手机号，如：站内认领后可见）',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待审 1展示中 2已认领 3已关闭 4已驳回',
+  reject_reason VARCHAR(255) DEFAULT NULL COMMENT '驳回原因',
+  handled_by BIGINT DEFAULT NULL COMMENT '审核人',
+  handle_time DATETIME DEFAULT NULL COMMENT '审核时间',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (id),
+  KEY idx_lf_status (status, created_at),
+  KEY idx_lf_user (user_id),
+  CONSTRAINT fk_lf_user FOREIGN KEY (user_id) REFERENCES `user` (id),
+  CONSTRAINT chk_lf_status CHECK (status IN (0,1,2,3,4))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='失物招领';
+
+-- 19. 失物认领申请（M4）
+CREATE TABLE IF NOT EXISTS lost_found_claim (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  post_id BIGINT NOT NULL COMMENT '失物招领 id',
+  user_id BIGINT NOT NULL COMMENT '认领申请人',
+  message VARCHAR(500) DEFAULT NULL COMMENT '认领说明（物品特征、凭证说明）',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待确认 1已确认 2已拒绝',
+  handled_by BIGINT DEFAULT NULL COMMENT '确认人（失主/发布人）',
+  handle_time DATETIME DEFAULT NULL COMMENT '处理时间',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '申请时间',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_claim_post_user (post_id, user_id),
+  KEY idx_claim_post (post_id, status),
+  CONSTRAINT fk_claim_post FOREIGN KEY (post_id) REFERENCES lost_found (id),
+  CONSTRAINT fk_claim_user FOREIGN KEY (user_id) REFERENCES `user` (id),
+  CONSTRAINT chk_claim_status CHECK (status IN (0,1,2))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='失物认领申请';
+
+-- 20. 二手闲置（M4）
+CREATE TABLE IF NOT EXISTS second_hand (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  user_id BIGINT NOT NULL COMMENT '卖家',
+  title VARCHAR(100) NOT NULL COMMENT '标题',
+  category VARCHAR(20) NOT NULL DEFAULT '其他' COMMENT '分类：教材/电子/生活用品/出行/体育/其他',
+  price DECIMAL(8,2) NOT NULL DEFAULT 0.00 COMMENT '价格（元）',
+  condition_level VARCHAR(20) NOT NULL DEFAULT '九成新' COMMENT '成色：全新/九成新/八成新/六成新/其他',
+  description VARCHAR(1000) DEFAULT NULL COMMENT '描述',
+  image VARCHAR(255) DEFAULT NULL COMMENT '图片路径',
+  contact_hint VARCHAR(100) DEFAULT NULL COMMENT '联系提示（站内留言/线下自提等）',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待审 1在售 2已预定 3已售 4已下架 5已驳回',
+  reject_reason VARCHAR(255) DEFAULT NULL COMMENT '驳回原因',
+  handled_by BIGINT DEFAULT NULL COMMENT '审核人',
+  handle_time DATETIME DEFAULT NULL COMMENT '审核时间',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (id),
+  KEY idx_sh_status (status, created_at),
+  KEY idx_sh_user (user_id),
+  KEY idx_sh_category (category),
+  CONSTRAINT fk_sh_user FOREIGN KEY (user_id) REFERENCES `user` (id),
+  CONSTRAINT chk_sh_status CHECK (status IN (0,1,2,3,4,5)),
+  CONSTRAINT chk_sh_price CHECK (price >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='二手闲置';
+
+-- 21. 校园活动（M4 活动报名 / M5 活动日历）
+CREATE TABLE IF NOT EXISTS activity (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  title VARCHAR(100) NOT NULL COMMENT '活动名称',
+  type VARCHAR(20) NOT NULL DEFAULT 'OTHER' COMMENT '类型：LECTURE/CLUB/SPORT/VOLUNTEER/OTHER',
+  organizer VARCHAR(100) NOT NULL COMMENT '主办方',
+  start_time DATETIME NOT NULL COMMENT '开始时间',
+  end_time DATETIME DEFAULT NULL COMMENT '结束时间',
+  location VARCHAR(100) NOT NULL COMMENT '地点',
+  capacity INT NOT NULL DEFAULT 0 COMMENT '名额上限（0=不限）',
+  description VARCHAR(2000) DEFAULT NULL COMMENT '活动介绍',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待审 1报名中 2已结束 3已取消 4已驳回',
+  created_by BIGINT DEFAULT NULL COMMENT '发布人（管理员/审核员）',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (id),
+  KEY idx_activity_status (status, start_time),
+  CONSTRAINT fk_activity_creator FOREIGN KEY (created_by) REFERENCES `user` (id),
+  CONSTRAINT chk_activity_status CHECK (status IN (0,1,2,3,4)),
+  CONSTRAINT chk_activity_capacity CHECK (capacity >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='校园活动';
+
+-- 22. 活动报名（M4）
+CREATE TABLE IF NOT EXISTS activity_signup (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  activity_id BIGINT NOT NULL COMMENT '活动 id',
+  user_id BIGINT NOT NULL COMMENT '报名用户',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0已报名 1已取消 2已签到',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '报名时间',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_signup (activity_id, user_id),
+  KEY idx_signup_user (user_id),
+  CONSTRAINT fk_signup_activity FOREIGN KEY (activity_id) REFERENCES activity (id),
+  CONSTRAINT fk_signup_user FOREIGN KEY (user_id) REFERENCES `user` (id),
+  CONSTRAINT chk_signup_status CHECK (status IN (0,1,2))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='活动报名';
+
+-- 23. 公告通知（M5 资讯与活动中心）
+CREATE TABLE IF NOT EXISTS announcement (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  title VARCHAR(150) NOT NULL COMMENT '标题',
+  category VARCHAR(20) NOT NULL DEFAULT '教务' COMMENT '分类：教务/后勤/活动/安全',
+  content VARCHAR(3000) NOT NULL COMMENT '正文',
+  is_pinned TINYINT NOT NULL DEFAULT 0 COMMENT '1置顶',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0草稿/待审 1已发布 2已下架',
+  publish_at DATETIME DEFAULT NULL COMMENT '发布时间',
+  created_by BIGINT DEFAULT NULL COMMENT '发布人',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (id),
+  KEY idx_ann_status (status, is_pinned, publish_at),
+  CONSTRAINT fk_ann_creator FOREIGN KEY (created_by) REFERENCES `user` (id),
+  CONSTRAINT chk_ann_status CHECK (status IN (0,1,2)),
+  CONSTRAINT chk_ann_pinned CHECK (is_pinned IN (0,1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公告通知';

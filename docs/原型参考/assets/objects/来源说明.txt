@@ -1,0 +1,18 @@
+校园避雷针原型 V27 装饰素材来源
+
+1) leather-binder.png
+   来源：Poly Haven — Binder Notebook（CC0 1.0，可免费商用、无需署名）
+   https://polyhaven.com/a/binder_notebook
+
+2) tea-cup.png
+   来源：3DICONS — Tea Cup / premium 变体（CC0 1.0，可免费商用、无需署名）
+   https://3dicons.co
+
+3) thunder-cloud.svg（当前登录页使用）
+   来源：Noto Emoji — cloud with lightning（Apache License 2.0，via Iconify）
+   https://github.com/googlefonts/noto-emoji
+
+4) lightning-rod-iso.svg（备选素材，当前未使用）
+   来源：本项目自绘（按用户提供的参考截图归纳等距线稿风格，未复制原图内容），随原型包分发。
+
+说明：仅用作原型版面上的低存在感装饰，不参与信息层级。

@@ -1,4 +1,7 @@
-# 组员 A（刘文浩） · AI 带学完整包（校园避雷针 · 2026-12-15）
+# 组员 A（刘文浩） · AI 带学完整包（校园智服 V45 · 2026-12-18）
+
+> **V45 口径（2026-12-18）**：原型已收敛为校园美食全链路，你负责「发现与社区模块（门户/发现/搜索/推荐/食堂/贴吧）」。先读 V45《原型说明》《状态机与页面流程图》和本文件里的新任务书；旧 V2.0 课程/生活服务内容不再是本轮范围。
+>
 
 > 这是给组员本人的单文件包：把整份发给自己的 AI，让它当「带学教练」，一小步一小步带你写你负责的模块。不要让它一次性生成整个模块。
 
@@ -27,14 +30,14 @@
 8. 每步最后给我一个 1 分钟自查问题或小练习。
 9. 不要替我写整个模块，不要一次输出超过 200 行代码。
 
-【项目一句话】校园避雷针——大学课程与食堂点评社区。学生凭已核实的购买/选课凭证评价课程和食堂菜品；评分只属于学生；信誉分 <40 禁止评论；先审后发。
+【项目一句话】校园智服 · 校园美食全链路。学生从发现、搜索、推荐到凭证、评价、拼单、预约；评分只属于学生；信誉分 <40 禁止评论；先审后发；商家端负责备餐与取餐核销。
 ```
 
 ## §2 启动提示词（新会话第一条，按你身份复制）
 
 ```text
 按本文件 §1「通用带学系统提示词」带我学习。
-我是组员 A（刘文浩），负责：课程模块（课程列表/详情/课程评价发布/教师关联方评论）。
+我是组员 A（刘文浩），负责：发现与社区模块（门户/发现/搜索/推荐/食堂/贴吧）。
 请从任务书「实施步骤」第 1 步开始：先讲这一步要做什么、在哪写、怎么验证。
 ```
 
@@ -51,7 +54,7 @@
 
 ## 项目上下文（速览）
 
-- 项目名：**校园避雷针——大学课程与食堂点评社区**（Web 应用开发实训，3 人组：徐豪杰组长、刘文浩组员 A、朱俊颖组员 B）
+- 项目名：**校园智服 · 智慧校园综合服务平台**（评价模块：校园避雷针；Web 应用开发实训，3 人组：徐豪杰组长、刘文浩组员 A、朱俊颖组员 B）
 - 技术栈：Java 8 语法（Maven release 8）、Servlet 3.1 + JSP + JavaBean + JDBC + MySQL 8（`campus_review`）+ Tomcat 9 + Maven WAR；**不用 Spring/SpringMVC/MyBatis/Hibernate**
 - 上下文路径 `/campus-review`，端口 8082，WAR `campus-review.war`；包名 `com.campus`
 - 统一返回 `{code,message,data}`；分页 `{total,page,pageSize,rows}`；未登录前台跳登录页 / 管理端 401；越权 403
@@ -68,72 +71,95 @@
 
 ---
 
-# 组员 A 任务书：课程模块（刘文浩 43）
+# 组员 A 任务书：发现 / 搜索 / 推荐 / 食堂 / 贴吧（刘文浩 43）· V45
+
+> **V45 口径（2026-12-18）**：原型已收敛为校园美食全链路，前台 18 屏 + 后台 11 屏 + 商家端 8 屏。你负责「发现与社区」这一段：门户、美食发现、搜索、推荐、食堂地图/本周菜单、食堂/窗口/菜品详情、食堂贴吧。课程模块与生活服务模块不在 V45 原型范围内，旧任务书已归档。
+>
+> 先读：`01-原型设计/V45-商家端与拼单版/原型说明-V45.md`、`00-需求规格说明书.md` V2.0、`00-状态机与页面流程图.md` V45 第 5/6/8 节、`接口清单.md` 餐饮与贴吧相关章节。
 
 > 原则：跟着自己的 AI 一小步一小步写，AI 讲思路、给骨架和检查方法，代码由你自己敲、自己跑、自己验证。每完成一小步，回一句结果（成功或报错）。
 
 ## 1. 你负责的模块
-课程域全部只读页面 + 课程评价提交（学生四维）/ 教师关联方评论：
 
-| 编号 | 功能 | 页面/接口 |
+| 编号 | 功能 | 页面 / 接口 |
 |---|---|---|
-| A1 | 课程列表（学院/教师/标签/关键词/排序） | `GET /portal/courses` · 03 课程列表 |
-| A2 | 课程详情（四维均分、样本数、凭证状态入口） | `GET /portal/courses/{id}` · 04 课程详情 |
-| A3 | 课程评价列表（置顶优先、只显示已发布） | `GET /portal/courses/{id}/reviews` · 04 |
-| A4 | 学生发布课程评价（四维 1–5、正文 10–1000、标签≤3、匿名） | `POST /portal/course-reviews` · 10 发布评价 |
-| A5 | 教师关联方评论（关联课程、无评分、免凭证） | `POST /portal/courses/{id}/related-comment` · 04 |
-| A6 | 课程标签筛选 / 教师筛选 | 同 A1 |
+| A1 | 平台门户首页展示：模块入口、热门菜品、贴吧热帖、榜单预览 | `GET /portal/home` · 01 平台门户首页 |
+| A2 | 美食发现聚合：推荐、口碑、贴吧、本周菜单入口 | `GET /portal/discover` · 03 美食发现 |
+| A3 | 搜索与筛选：关键词、食堂、价格、评分、口味标签 | `GET /portal/search` · 04 搜索与筛选 |
+| A4 | 推荐中心：预算/口味/时段/目标四维推荐 + 推荐依据 | `GET /portal/recommendations` · 05 推荐中心 |
+| A5 | 食堂地图：4 食堂、9 窗口店铺、本周菜单（按天/餐次） | `GET /portal/canteens`、`/portal/canteens/{id}/week-menu` · 06 食堂地图 |
+| A6 | 食堂详情：窗口/店铺分区、就餐指数、食安公示 | `GET /portal/canteens/{id}` · 07 食堂详情 |
+| A7 | 窗口/店铺详情：聚合评分与菜品列表 | `GET /portal/vendors/{id}` · 08 窗口/店铺详情 |
+| A8 | 菜品详情：三维评分、营养信息、评价列表 | `GET /portal/dishes/{id}`、`/dishes/{id}/reviews` · 09 菜品详情 |
+| A9 | 食堂贴吧：按食堂分区、吧内搜索、精华、帖子列表/详情 | `GET /portal/forum/boards`、`/portal/forum/posts`、`/portal/forum/posts/{id}` · 10 食堂贴吧 / 11 帖子详情 |
+| A10 | 发帖 / 回复 / 点赞 / 举报 | `POST /portal/forum/posts`、`/posts/{id}/replies`、`/posts/{id}/like` · 10 / 11 |
 
-> 公共部分（登录、Filter、统一 JSON、操作日志、凭证服务、追评/点赞/编辑/删除/置顶、审核后台）由组长提供，你直接调用。
-> 追评/点赞/编辑/删除/置顶统一走 `/portal/reviews/{type}/{id}/**`，属于组长公共模块，你不用实现，只需在页面上放按钮链接。
+> 公共部分（登录、Filter、统一 JSON、操作日志、凭证服务、评价审核后台、消息服务）由组长提供，你直接调用。
+> 你只负责「发现与社区」；菜品评价、凭证、榜单计算、拼单、预约、商家端不在你这边实现，页面按钮链接到对应页面即可。
 
 ## 2. 你要写的文件（建议）
-- `entity`: `Course.java`、`CourseReview.java`、`Teacher.java`（如组长未建）
-- `dto`: `CourseDetailVO.java`、`CourseReviewVO.java`、`CourseReviewRequest.java`
-- `dao`: `CourseDao.java`、`CourseReviewDao.java`
-- `service`: `CourseService.java`、`CourseReviewService.java`
-- `controller.portal`: `CourseServlet.java`（列表/详情/评价列表）、`CourseReviewServlet.java`（发布）、`CourseRelatedCommentServlet.java`
-- `webapp/WEB-INF/views/portal/`: `course-list.jsp`、`course-detail.jsp`
-- `webapp/static/js/`: `course.js`
+
+- `entity`: `Canteen.java`、`Vendor.java`、`Dish.java`、`ForumPost.java`、`ForumReply.java`
+- `dto`: `HomeVO.java`、`DiscoverVO.java`、`CanteenDetailVO.java`、`DishVO.java`、`ForumPostVO.java`
+- `dao`: `CanteenDao.java`、`VendorDao.java`、`DishDao.java`、`ForumPostDao.java`、`ForumReplyDao.java`
+- `service`: `HomeService.java`、`CanteenService.java`、`DishService.java`、`SearchService.java`、`RecommendService.java`、`ForumService.java`
+- `controller.portal`: `HomeServlet.java`、`DiscoverServlet.java`、`SearchServlet.java`、`RecommendServlet.java`、`CanteenServlet.java`、`VendorServlet.java`、`DishServlet.java`、`ForumServlet.java`、`ForumPostServlet.java`
+- `webapp/WEB-INF/views/portal/`: `portal-home.jsp`、`discover.jsp`、`search.jsp`、`recommend.jsp`、`canteen-map.jsp`、`canteen-detail.jsp`、`vendor-detail.jsp`、`dish-detail.jsp`、`forum.jsp`、`forum-post.jsp`
+- `webapp/static/js/`: `home.js`、`discover.js`、`search.js`、`recommend.js`、`canteen.js`、`dish.js`、`forum.js`
 
 包名：`com.campus`（`com.campus.controller.portal` 等）；统一 `Result`/`PageResult`/`JsonUtil` 用组长给的。
 
 ## 3. 关键业务规则（必须落实）
-1. **列表/详情公开**：游客可看；只显示 `status=1` 已发布的评价；排序：置顶优先，再按最新/点赞。
-2. **发布评价**（学生）：
-   - 必须登录且角色 STUDENT；
-   - 校验该用户在该课程有 `purchase_proof.status=1` 凭证（Service 调 `ProofService.hasApproved(userId, "COURSE", courseId)`），否则 403「请先提交购买凭证并核实」；
-   - 信誉分 <40 → 403「信誉度过低，暂不能评论」；
-   - 四维分数 1–5；正文 10–1000 字；标签 ≤3 且来自 `tag` 字典（COURSE）；匿名仅学生可选；
-   - 同一 `(course_id,user_id)` 已存在 → 409「已评价过该对象」；
-   - 新评价 `status=0` 待审核；每日评价/追评 ≤5 次；
-   - 写 `operation_log`。
-3. **教师关联方评论**：
-   - 仅 `role=TEACHER` 且 `user.teacher_id = course.teacher_id`；否则 403「关联对象外无权限」；
-   - 无评分、`proof_id=NULL`、`is_related=1`、`is_anonymous=0`、`author_type=TEACHER`；`status=0` 待审核；
-   - 同一教师同一课程仅一条评论（唯一键 `(course_id,user_id)`），可编辑（走组长 `/portal/reviews/course/{id}` 编辑）。
-4. **VO 脱敏**：
-   - 学生评价匿名 或 查看者为游客/教师/商家 → 作者显示「匿名同学」或「认证学生」，不返回昵称/院系/年级/user_id；
-   - 认证学生查看非匿名评价 → 昵称 + 院系 + 年级 + 信誉等级（良好/一般/较低/过低）；
-   - 永不返回 student_no、真实姓名、手机号。
-5. **均分计算**：只统计 `author_type='STUDENT'` 且 `status=1`；课程均分 = 四维各自均值；样本数 = 学生已发布评价数。
+
+1. **公开浏览**：01 / 03–11 游客可看；只显示 `status=1` 已发布内容；帖子隐藏/审核中不返回。
+2. **搜索**：关键词匹配食堂名、窗口/店铺名、菜品名、贴吧标题；支持食堂、价格区间、评分、口味标签筛选；空结果返回友好文案。
+3. **推荐**：按预算（10 元内 / 10–15 / 15 以上）、口味（肉 / 重口 / 清淡 / 面食 / 饮品）、时段（早/午/晚/夜宵）、目标（吃饱/减脂/解馋/暖胃）四维过滤，再按时段与目标排序；返回 `reason` 推荐依据。
+4. **本周菜单**：按 `day`（周一–周日）与 `meal`（早餐/午餐/晚餐/夜宵）返回菜品；「想吃」只记录当前登录学生。
+5. **食堂详情**：窗口/店铺按 `floor` 排序；就餐指数、排队时间、空座数与食安公示为只读聚合。
+6. **贴吧**：按食堂分区；吧内搜索支持标题/正文/作者/标签；精华帖标记；发帖先审后发；回复需登录，禁止联系方式。
+7. **脱敏**：帖子/回复不返回学号、手机号、真实姓名；匿名帖只显示「匿名同学」；永不返回 `user_id`。
+8. **越权**：未登录发帖/回复 401；非作者编辑/删除 403；吧务操作仅 REVIEWER/ADMIN 后台。
 
 ## 4. 页面验收（DoD）
-- 03 课程列表：筛选条件组合生效、分页正常、空数据显示友好文案；
-- 04 课程详情：均分/维度条正确；已发布评价列表；置顶在最前；「写评价」仅凭证已通过且有资格的学生可见；匿名/认证/教师评论徽标正确；
-- 发布评价成功后列表出现（待审核内容仅作者可见或提示已提交）；
-- 越权用例：未登录 302/401；未核实凭证 403；信誉过低 403；教师提交评分被拒；重复评价 409；
-- 自己的代码 `mvn -q compile` 通过，并提交 PR 给组长评审。
+
+- 01 门户：模块入口、热门菜品、贴吧热帖、榜单预览正常渲染；
+- 03 美食发现：推荐、口碑、贴吧、本周菜单入口可跳转；
+- 04 搜索：关键词 + 食堂/价格/评分/口味筛选组合生效，分页正常；
+- 05 推荐：四维选项切换后推荐结果与依据同步变化；
+- 06 食堂地图：4 个食堂标记联动卡片，本周菜单按天/餐次切换；
+- 07 食堂详情：窗口/店铺分区、就餐指数、食安公示正常；
+- 08 窗口/店铺详情：菜品列表与评分正确；
+- 09 菜品详情：三维分、营养信息、评价列表正确（评价数据由组员 B 提供）；
+- 10 / 11 贴吧：吧内搜索、精华筛选、发帖、回复、点赞、举报可用；
+- `mvn -q compile` 通过，提交 PR 给组长评审。
 
 ## 5. 实施步骤（每次只做一小步，做完回我结果）
-1. 读 `schema.sql` 的 `course`、`teacher`、`course_review`、`purchase_proof` 与 `接口清单.md` §3；
-2. 写 `Course`/`CourseReview` 实体与 `CourseDao.findList/findById`；
-3. 写 `CourseService` 列表查询 + 聚合均分；
-4. 写 `CourseServlet` GET 列表 + 详情，JSP 渲染；
-5. 写 `CourseReviewServlet` POST（先校验/插入，再补每日限次与日志）；
-6. 写教师关联方评论；
-7. 自测（对照《测试用例与验收清单.md》课程部分），提交 PR。
----
+
+1. 读 `schema.sql` 的 `canteen`、`vendor`、`dish`、`tag` 与 `接口清单.md` 餐饮/搜索章节；
+2. 写 `Canteen` / `Vendor` / `Dish` 实体与 `CanteenDao.findList/findById`、`DishDao.findByVendor`；
+3. 写 `CanteenServlet` 列表/详情 + `canteen-map.jsp`；
+4. 写 `VendorServlet`、`DishServlet` 与详情 JSP；
+5. 写 `SearchServlet` + 搜索页筛选；
+6. 写 `RecommendService` + 推荐页四维选项与推荐依据；
+7. 写 `ForumPostDao/ForumReplyDao` + 贴吧列表/详情/发帖/回复；
+8. 自测（对照《测试用例与验收清单.md》餐饮/贴吧部分），提交 PR。
+
+## 6. 与 V45 原型的页面映射
+
+| 原型页面 | 你负责的接口/页面 |
+|---|---|
+| 01 平台门户首页 | `HomeServlet` / `portal-home.jsp` |
+| 03 美食发现 | `DiscoverServlet` / `discover.jsp` |
+| 04 搜索与筛选 | `SearchServlet` / `search.jsp` |
+| 05 推荐中心 | `RecommendServlet` / `recommend.jsp` |
+| 06 食堂地图 | `CanteenServlet` 列表 + `canteen-map.jsp` |
+| 07 食堂详情 | `CanteenServlet` 详情 + `canteen-detail.jsp` |
+| 08 窗口/店铺详情 | `VendorServlet` / `vendor-detail.jsp` |
+| 09 菜品详情 | `DishServlet` / `dish-detail.jsp` |
+| 10 食堂贴吧 | `ForumServlet` / `forum.jsp` |
+| 11 帖子详情 | `ForumPostServlet` / `forum-post.jsp` |
+
+> 以下接口清单/规则速查/schema 为 V1.0 历史附录；V45 新增的拼单、预约、消息、商家端接口以 `接口清单.md` 和仓库 docs 为准。
 
 # 接口清单（V1.0 · 校园避雷针）
 
@@ -216,7 +242,8 @@
 | GET | `/portal/home` | 公开 | 首页数据：榜单预览、最新评价、统计角标 |
 | GET | `/portal/rankings?type=COURSE|DISH|VENDOR&period=WEEK|MONTH|ALL&pageSize=10` | 公开 | 贝叶斯平均榜单；资格线 ≥5 条已发布学生评价 |
 | GET | `/portal/search?keyword=&type=all|course|dish&page&pageSize` | 公开 | 搜索课程/菜品，返回来源标签 |
-| GET | `/portal/tags?targetType=COURSE|DISH` | 公开 | 标签字典 |
+| GET | `/portal/tags?targetType=COURSE|DISH&includeCandidate=0|1` | 公开 | 标签字典（默认只返回正式标签 `status=1`；评价表单可带 `includeCandidate=1` 展示候选标签） |
+| POST | `/portal/tags/check` | 登录 | `{targetType, name}` 校验自定义标签是否可用：归一化、长度 2–8、敏感词/重复检测；返回 `{available, normalized, existing}`。提交评价时的自定义标签会随 `tags[]` 一并提交，由 Service 归一、建候选（`status=0, source=2`）或累加已有标签 |
 
 ## 6. 举报 / 上诉
 
@@ -239,7 +266,11 @@
 | POST | `/admin/reports/{id}/handle` | 审核员/管理员 | `{accepted:true|false, severity:"NORMAL|SEVERE", result}`；成立隐藏评价并扣 −20/−40；恶意举报 −10 |
 | GET | `/admin/appeals?status=&page` | 管理员 | 上诉列表（APPEAL） |
 | POST | `/admin/appeals/{id}/handle` | 管理员 | `{accepted:true|false, result}`；成立改判（恢复分数/撤销凭证/隐藏/恢复评论） |
-| GET/POST/PUT | `/admin/courses` `/admin/teachers` `/admin/canteens` `/admin/vendors` `/admin/dishes` `/admin/tags` | 管理员 | 基础档案 CRUD，停用用 `status=0`（不做物理删除） |
+| GET/POST/PUT | `/admin/courses` `/admin/teachers` `/admin/canteens` `/admin/vendors` `/admin/dishes` `/admin/tags` | 管理员 | 基础档案 CRUD，停用用 `status=0/2`（不做物理删除） |
+| GET | `/admin/tags?targetType=&status=&keyword=&page` | 管理员 | 标签列表：可筛「候选（`status=0`）」，显示 `use_count`、`source`、创建人 |
+| POST | `/admin/tags/{id}/promote` | 管理员 | 候选标签转正（`status 0→1`，写 `promoted_at` 与操作日志）；阈值 `≥5` 时列表出现「待转正」标记 |
+| POST | `/admin/tags/{id}/reject` | 管理员 | 驳回/停用候选标签（`status→2`），已发布评价保留展示 |
+| POST | `/admin/tags/{id}/merge` | 管理员 | `{targetTagId}` 合并同义标签：历史评价中的标签名批量替换为正式标签，候选置 `status=3`，写日志 |
 | GET | `/admin/users?keyword=&role=&verifyStatus=&page` | 管理员 | 用户列表（含信誉分、标签） |
 | POST | `/admin/users/{id}/verify` | 管理员 | `{approved:true|false, teacherId?, vendorId?}` 教师/商家身份审核绑定 |
 | POST | `/admin/users/{id}/role` | 管理员 | `{roleCode}` 管理员指派审核员等（不可把自己降级） |
@@ -351,7 +382,17 @@
 - 贝叶斯平均：`WR = (v/(v+m))×R + (m/(v+m))×C`，m=5，C=全部学生已发布评价的全局均值。
 - 只统计 STUDENT 评价；关联方评论、隐藏、驳回、待审、删除均不计。前 10 名展示样本数。
 
-## 9. 术语表（白话）
+## 9. 标签规则速查（含自定义标签）
+
+- **标签来源**：`tag` 表统一存放，`source=1` 管理员预置、`source=2` 用户自定义；同一 `target_type` 下按“归一后的名称”唯一（去首尾空格、全半角与大小写归一）。
+- **自定义入口**：写评价时可在字典标签之外输入自定义标签：2–8 个字，不含空格、标点、表情与联系方式；每条评价最多 2 个自定义标签，标签总数仍 ≤3；每人每天最多新建 5 个自定义标签。
+- **计数规则**：评价审核通过时，其标签 `use_count +1`（同一评价重复使用去重）；评价被隐藏或删除时对应标签 `use_count −1`。命中已有标签（含候选）时直接累加，不重复建行。
+- **转正规则**：候选标签（`status=0`）候选期间正常展示在评价里；`use_count ≥ 5`（阈值可配置）后标记为「待转正」，由管理员在「基础档案 → 标签」中一键转正为正式标签（`status=1`）或驳回停用；也可配置为自动转正。
+- **合并与停用**：管理员可把同义候选合并到正式标签（历史评价中的标签名批量替换，写操作日志）、停用违规标签（已发布评价保留展示但不再可选）。
+- **榜单口径**：只有正式标签参与榜单 / 提醒榜聚合与筛选；候选标签仅展示在评价上，不计入聚合。
+- **审核辅助**：审核员在处理评价时可看到该评价使用的候选标签，并顺手标记「转正 / 驳回」。
+
+## 10. 术语表（白话）
 
 | 术语 | 白话解释 |
 |---|---|
@@ -657,18 +698,27 @@ CREATE TABLE IF NOT EXISTS report (
   CONSTRAINT chk_report_status CHECK (status IN (0,1,2))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='举报与上诉';
 
--- 13. 标签字典
+-- 13. 标签字典（含用户自定义候选标签，采用次数达标后转正）
 CREATE TABLE IF NOT EXISTS tag (
   id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
-  name VARCHAR(30) NOT NULL COMMENT '标签名',
+  name VARCHAR(30) NOT NULL COMMENT '标签名（2–8 字；同一 target_type 下归一后唯一）',
   target_type VARCHAR(10) NOT NULL COMMENT 'COURSE / DISH',
+  source TINYINT NOT NULL DEFAULT 1 COMMENT '1管理员预置 2用户自定义',
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '0候选（待转正） 1正式启用 2停用 3已合并',
+  use_count INT NOT NULL DEFAULT 0 COMMENT '被采用次数：评价审核通过 +1，隐藏/删除 −1',
+  created_by BIGINT DEFAULT NULL COMMENT '创建用户（自定义标签时记录）',
+  promoted_at DATETIME DEFAULT NULL COMMENT '转正时间',
   sort INT NOT NULL DEFAULT 0 COMMENT '排序',
-  status TINYINT NOT NULL DEFAULT 1 COMMENT '1启用 0停用',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (id),
   UNIQUE KEY uk_tag (target_type, name),
+  KEY idx_tag_status (target_type, status),
+  KEY idx_tag_count (target_type, use_count),
+  CONSTRAINT fk_tag_creator FOREIGN KEY (created_by) REFERENCES `user` (id),
   CONSTRAINT chk_tag_target CHECK (target_type IN ('COURSE','DISH')),
-  CONSTRAINT chk_tag_status CHECK (status IN (0,1))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签字典';
+  CONSTRAINT chk_tag_source CHECK (source IN (1,2)),
+  CONSTRAINT chk_tag_status CHECK (status IN (0,1,2,3))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签字典（含候选标签）';
 
 -- 14. 信誉分流水
 CREATE TABLE IF NOT EXISTS credit_log (

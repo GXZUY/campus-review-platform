@@ -1,5 +1,5 @@
 -- ============================================================
--- 校园避雷针 · 演示数据（seed-demo.sql）
+-- 校园智服 · 演示数据（seed-demo.sql）V2.0（23 表；新增 16–23 表演示数据，原 1–15 表数据不变）
 -- 先执行 schema.sql；本脚本使用固定 id，重复执行前请 DROP DATABASE campus_review 重建。
 -- 演示账号（密码均为 123456，PBKDF2-HMAC-SHA256 加盐）：
 --   admin(管理员) / reviewer(审核员) / xiaoming(学生100) / xiaohong(学生55 信誉较低)
@@ -11,19 +11,19 @@ SET NAMES utf8mb4;
 
 -- 1. 用户
 INSERT INTO `user` (id, username, password_hash, salt, nickname, role_code, student_no, college, major, grade, teacher_id, vendor_id, verify_status, credit_score, status) VALUES
-(1, 'admin', 'wpNn6PjeKCvvagN12RdcPZ5I5pvSb9vfgC4M4BxTkwc=', 'HCpQaDVwo6HFbZKgI77wvQ==', '管理员', 'ADMIN', NULL, NULL, NULL, NULL, NULL, NULL, 1, 100, 1),
-(2, 'reviewer', 'b4fdylIppSFSJ1pMi4qTfrnYH4s59s7MVJIBAmwtg8c=', 'JKuNm3AOfQ9D2C5eXloXgQ==', '审核员小周', 'REVIEWER', NULL, NULL, NULL, NULL, NULL, NULL, 1, 100, 1),
-(3, 'xiaoming', 'At9aagegEafXSW2Ue/uFApdev0E0N9XB+R8+jQrGFQk=', 'eBEejbtcmZvEixvAH59A9Q==', '小明', 'STUDENT', '2024010101', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 100, 1),
-(4, 'xiaohong', 'NQAKK/uGGd1XwiGIDa5wCHgu2FdZD+52pAhv8xdGY48=', '/hgwBWTgr3zfKAlKQkUHHA==', '小红', 'STUDENT', '2024010102', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 55, 1),
-(5, 'xiaogang', 'WjV6DJj59HM8duYH9R1Ob+yiEJIT5vKGbscAprYdSwI=', 'MficEpd/RS9eqEZVYlzGUQ==', '小刚', 'STUDENT', '2024010103', '外国语学院', '英语', '2024级', NULL, NULL, 1, 30, 1),
-(6, 'teacher01', 'ZTet9Ohd+hTHnFpcfKxCQ5bnBqz6fnRBLAYM1nplm5s=', 'UyIUcBiiaHk0DyePe6Frmg==', '张老师', 'TEACHER', 'T1001', '计算机学院', '计算机科学与技术教研室', NULL, 1, NULL, 1, 100, 1),
-(7, 'merchant01', 'fQEWtMYHomOq+9qCGvaeDA5iehJLJ8hPILb1DERWVBg=', '3sVIOJSsw3xH+Fbhpb9MjA==', '奶茶店王姐', 'MERCHANT', NULL, '一食堂', '奶茶店', NULL, NULL, 3, 1, 100, 1),
-(8, 'xiaoli', 'uLuzLcO+QsrJat4RyznQmaPvvJXKAV95OJkzmsFnRvU=', 'BMtVHfTCl+nwtwyfuMonRQ==', '小丽', 'STUDENT', '2024010104', '数学学院', '数学与应用数学', '2024级', NULL, NULL, 1, 88, 1),
-(9, 'xiaozhang', '3KaQ4oBrHVbwmswEjgXFZaAPcnZk/fIZJ1xjsPV7fH4=', '521n6XvF37KDBTA2DeBd2g==', '小张', 'STUDENT', '2024010105', '计算机学院', '计算机科学与技术', '2024级', NULL, NULL, 1, 95, 1),
-(10, 'xiaowang', 'beE/WsPUP4ir3wC76KM/wwTjv/YB8hi03f7fLJuchc4=', 'cgLw70UQEgCvfhuNB+Q1cw==', '小王', 'STUDENT', '2024010106', '外国语学院', '英语', '2024级', NULL, NULL, 1, 72, 1),
-(11, 'xiaochen', 'w9FKYe0s4kQTs6J0OTEM21xT7yPiwz3mR8uxh2OIE+A=', 'SzNvusxed1O8Nk946B+O0g==', '小陈', 'STUDENT', '2024010107', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 81, 1),
-(12, 'xiaolin', '+q6p+zk+jhGTOhblkw6y7Xz/Z8sQiWq+30R0KHG1DTI=', 'xEh/w1yS4N3lg0Ex8SFr/g==', '小林', 'STUDENT', '2024010108', '数学学院', '统计学', '2024级', NULL, NULL, 1, 64, 1),
-(13, 'teacher02', '3P75Zn8/97B2cgejhEdnoW9ha43TlhaePhfdDxMq7fA=', '0rhEwiRfYBRss3M9suWwQw==', '李老师（待审核）', 'TEACHER', 'T1002', '外国语学院', '大学英语教研室', NULL, NULL, NULL, 0, 100, 1);
+(1, 'admin', 'ePXnO0Lh/Nz3VZSFTljClKV5Kz5SFXbZampJHQG+ePo=', 'uPiXmBKcsJlo4+QKu5y0mw==', '管理员', 'ADMIN', NULL, NULL, NULL, NULL, NULL, NULL, 1, 100, 1),
+(2, 'reviewer', 'fSzs6x8annhNAix5iP5sHQFO9AmivkEy2MMT5eYq+KU=', 'dbDsvfY/3krGoHsPfIqOGw==', '审核员小周', 'REVIEWER', NULL, NULL, NULL, NULL, NULL, NULL, 1, 100, 1),
+(3, 'xiaoming', 'swfA/G/Wv33UBcWPUnsuLW6R3LwCbWmJ2SrX/VHCQqo=', '/IaBNi+GXzEBbEpHu1Blpg==', '小明', 'STUDENT', '2024010101', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 100, 1),
+(4, 'xiaohong', 'kNsSSKoAZ1AAEN9gdLOiCHWp81srHykCLMzUnJQ9YtM=', 'rYIbm3Fqda9o0vXRr3bu3g==', '小红', 'STUDENT', '2024010102', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 55, 1),
+(5, 'xiaogang', 'ch/T/RWNfIi31+Vg+od/smQ3IEbP8tiu0PAXa1lUC70=', 'CTnpkc9sfPOLI4C9dc7inA==', '小刚', 'STUDENT', '2024010103', '外国语学院', '英语', '2024级', NULL, NULL, 1, 30, 1),
+(6, 'teacher01', '1UvhoHeOkcsoxSzyuZFYhB7zSwZZJnupf/xA8WkqWDk=', 'DykZIlVkfqr17nmqKq5UfQ==', '张老师', 'TEACHER', 'T1001', '计算机学院', '计算机科学与技术教研室', NULL, 1, NULL, 1, 100, 1),
+(7, 'merchant01', 'TfGJXaO6UFufDziKWTtcdHq+S+90xTsRXgY0RI+1sqg=', 'G3uSPzm4OfZwJXEzlMvTiQ==', '奶茶店王姐', 'MERCHANT', NULL, '一食堂', '奶茶店', NULL, NULL, 3, 1, 100, 1),
+(8, 'xiaoli', 'vesHQnp4kNpllx1tVTGzaDHBYR3MNcYhZL3cUOa9FHw=', '6tB1sO1LTU5wSbdWvSLuQA==', '小丽', 'STUDENT', '2024010104', '数学学院', '数学与应用数学', '2024级', NULL, NULL, 1, 88, 1),
+(9, 'xiaozhang', 'TvIreod1M9AxuYkYCZPsbM4xyrwMx1+YFyr3J5ASays=', 'zj1YuUdbT29QyYqLgT3rgQ==', '小张', 'STUDENT', '2024010105', '计算机学院', '计算机科学与技术', '2024级', NULL, NULL, 1, 95, 1),
+(10, 'xiaowang', 't66GJ7gbu/U5bExNV94Xy5PtF/HHYhaaI3RMn4nNkkc=', 'cYcB0qI9MiiWObnRil89+g==', '小王', 'STUDENT', '2024010106', '外国语学院', '英语', '2024级', NULL, NULL, 1, 72, 1),
+(11, 'xiaochen', 'Zla8KCt16F9T42lKtBzFizgW+btrW+LN/FbuTe5qKyA=', 'P9Uny0jViAJxJdiD5hIdTg==', '小陈', 'STUDENT', '2024010107', '计算机学院', '软件工程', '2024级', NULL, NULL, 1, 81, 1),
+(12, 'xiaolin', 'kcpD+DFi6vNAY1B/tML04fvqJsHNsGKJfeWsrs/FFS8=', 'mG66K9xRIUneO9Foofl0MA==', '小林', 'STUDENT', '2024010108', '数学学院', '统计学', '2024级', NULL, NULL, 1, 64, 1),
+(13, 'teacher02', 'pJIkCg+L4NhE4ezZaaWDYQm9i93cWURch18PoWLsZ3A=', 'N2H9+J0VKpaAh8OaInjpNw==', '李老师（待审核）', 'TEACHER', 'T1002', '外国语学院', '大学英语教研室', NULL, NULL, NULL, 0, 100, 1);
 
 -- 2. 教师档案
 INSERT INTO teacher (id, name, title, college, description, status) VALUES
@@ -63,28 +63,31 @@ INSERT INTO dish (id, vendor_id, name, price, category, description, status) VAL
 (7, 4, '自选麻辣烫', 15.0, '麻辣烫', '自选称重，微辣默认。', 1),
 (8, 5, '鸡腿饭', 14.0, '盖饭', '卤鸡腿配时蔬。', 1);
 
--- 7. 标签字典
-INSERT INTO tag (id, name, target_type, sort, status) VALUES
-(1, '给分高', 'COURSE', 1, 1),
-(2, '给分低', 'COURSE', 2, 1),
-(3, '作业多', 'COURSE', 3, 1),
-(4, '作业少', 'COURSE', 4, 1),
-(5, '点名频繁', 'COURSE', 5, 1),
-(6, '不点名', 'COURSE', 6, 1),
-(7, '干货多', 'COURSE', 7, 1),
-(8, '挂科难', 'COURSE', 8, 1),
-(9, '有趣', 'COURSE', 9, 1),
-(10, '好吃', 'DISH', 10, 1),
-(11, '一般', 'DISH', 11, 1),
-(12, '踩雷', 'DISH', 12, 1),
-(13, '分量足', 'DISH', 13, 1),
-(14, '分量少', 'DISH', 14, 1),
-(15, '性价比高', 'DISH', 15, 1),
-(16, '偏贵', 'DISH', 16, 1),
-(17, '卫生好', 'DISH', 17, 1),
-(18, '排队久', 'DISH', 18, 1),
-(19, '服务好', 'DISH', 19, 1),
-(20, '太咸', 'DISH', 20, 1);
+-- 7. 标签字典（预置 + 用户自定义候选/已转正示例）
+INSERT INTO tag (id, name, target_type, source, status, use_count, created_by, promoted_at, sort) VALUES
+(1, '给分高', 'COURSE', 1, 1, 0, NULL, NULL, 1),
+(2, '给分低', 'COURSE', 1, 1, 0, NULL, NULL, 2),
+(3, '作业多', 'COURSE', 1, 1, 0, NULL, NULL, 3),
+(4, '作业少', 'COURSE', 1, 1, 0, NULL, NULL, 4),
+(5, '点名频繁', 'COURSE', 1, 1, 0, NULL, NULL, 5),
+(6, '不点名', 'COURSE', 1, 1, 0, NULL, NULL, 6),
+(7, '干货多', 'COURSE', 1, 1, 0, NULL, NULL, 7),
+(8, '挂科难', 'COURSE', 1, 1, 0, NULL, NULL, 8),
+(9, '有趣', 'COURSE', 1, 1, 0, NULL, NULL, 9),
+(10, '好吃', 'DISH', 1, 1, 0, NULL, NULL, 10),
+(11, '一般', 'DISH', 1, 1, 0, NULL, NULL, 11),
+(12, '踩雷', 'DISH', 1, 1, 0, NULL, NULL, 12),
+(13, '分量足', 'DISH', 1, 1, 0, NULL, NULL, 13),
+(14, '分量少', 'DISH', 1, 1, 0, NULL, NULL, 14),
+(15, '性价比高', 'DISH', 1, 1, 0, NULL, NULL, 15),
+(16, '偏贵', 'DISH', 1, 1, 0, NULL, NULL, 16),
+(17, '卫生好', 'DISH', 1, 1, 0, NULL, NULL, 17),
+(18, '排队久', 'DISH', 1, 1, 0, NULL, NULL, 18),
+(19, '服务好', 'DISH', 1, 1, 0, NULL, NULL, 19),
+(20, '太咸', 'DISH', 1, 1, 0, NULL, NULL, 20),
+(21, '讲课快', 'COURSE', 2, 0, 3, 12, NULL, 100),
+(22, '考前划重点', 'COURSE', 2, 1, 6, 3, '2026-12-12 10:00:00', 101),
+(23, '冰太多', 'DISH', 2, 0, 5, 9, NULL, 200);
 
 -- 8. 购买凭证（0待核实 1已通过 2已驳回 3已撤销）
 INSERT INTO purchase_proof (id, user_id, target_type, target_id, proof_no, consume_date, amount, proof_image, remark, status, reject_reason, handled_by, handle_time) VALUES
@@ -183,5 +186,75 @@ INSERT INTO operation_log (id, operator_id, action, target_type, target_id, deta
 (4, 6, 'PIN', 'COURSE_REVIEW', 1, '置顶课程评价（关联教师）', '127.0.0.1', '2026-12-12 09:15:00'),
 (5, 7, 'PIN', 'DISH_REVIEW', 8, '置顶菜品评价（关联商家）', '127.0.0.1', '2026-12-12 09:35:00'),
 (6, 1, 'CREDIT_ADJUST', 'USER', 5, '人工调分：恶意举报 -10', '127.0.0.1', '2026-11-25 09:05:00');
+
+-- ============================================================
+-- V2.0 新增演示数据（16–23 表）：榜单快照 / 消息 / 失物 / 二手 / 活动 / 公告
+-- ============================================================
+
+-- 16. 榜单快照（演示快照：ALL 周期课程榜 + 菜品榜各若干条）
+INSERT INTO rank_snapshot (id, period, target_type, target_id, rank_no, wr, rw, vw, review_cnt, top_tag, created_at) VALUES
+(1, 'ALL', 'COURSE', 1, 1, 4.430, 4.480, 4.820, 5, '给分高', '2026-12-17 02:00:00'),
+(2, 'ALL', 'COURSE', 4, 2, 4.050, 4.100, 4.300, 5, '给分高', '2026-12-17 02:00:00'),
+(3, 'ALL', 'DISH', 1, 1, 4.360, 4.400, 4.700, 5, '好吃', '2026-12-17 02:00:00'),
+(4, 'ALL', 'DISH', 5, 2, 4.090, 4.140, 4.450, 5, '性价比高', '2026-12-17 02:00:00');
+
+-- 17. 消息通知（M6）
+INSERT INTO notification (id, user_id, type, title, content, ref_type, ref_id, is_read, created_at) VALUES
+(1, 3, 'AUDIT', '你的评价已通过审核', '《数据结构》课程评价已发布，感谢你的真实分享。', 'COURSE_REVIEW', 1, 1, '2026-12-12 09:10:00'),
+(2, 9, 'AUDIT', '你的凭证已通过审核', '珍珠奶茶消费凭证已核实，现在可以发表菜品评价。', 'PROOF', 17, 0, '2026-12-12 10:00:00'),
+(3, 12, 'CLAIM', '失物认领申请已确认', '你在「图书馆三楼捡到校园卡」的认领申请已被失主确认，请尽快联系归还。', 'LOST_FOUND', 1, 0, '2026-12-16 18:20:00'),
+(4, 8, 'ANNOUNCE', '新公告：期末考试安排', '教务处发布了《关于 2026-2027 学年第一学期期末考试安排的通知》。', 'ANNOUNCEMENT', 1, 0, '2026-12-15 09:05:00'),
+(5, 10, 'SIGNUP', '活动报名成功', '你已报名「数据结构期中串讲」，活动开始前 1 小时会再次提醒。', 'ACTIVITY', 1, 1, '2026-12-16 20:00:00');
+
+-- 18. 失物招领（M4）
+INSERT INTO lost_found (id, user_id, title, item_type, description, place, found_time, image, contact_hint, status, reject_reason, handled_by, handle_time, created_at) VALUES
+(1, 9, '图书馆三楼捡到校园卡一张', '证件', '卡面姓名王同学，计算机学院，已交到图书馆三楼服务台旁的失物架。', '图书馆三楼自习区', '2026-12-16 15:30:00', NULL, '站内提交认领申请，核对学号后领取', 1, NULL, 2, '2026-12-16 16:00:00', '2026-12-16 15:40:00'),
+(2, 10, '一食堂一楼捡到黑色雨伞', '生活用品', '黑色折叠伞，伞柄挂着一个绿色挂件，放在一食堂一楼 12 号窗口。', '一食堂一楼', '2026-12-16 12:10:00', NULL, '站内认领后约时间自取', 1, NULL, 2, '2026-12-16 12:40:00', '2026-12-16 12:20:00'),
+(3, 11, '二食堂二楼遗失蓝牙耳机', '电子产品', '白色充电仓，右耳有轻微划痕，如有拾到请联系。', '二食堂二楼麻辣烫店', '2026-12-16 18:00:00', NULL, '站内留言', 0, NULL, NULL, NULL, '2026-12-16 18:30:00'),
+(4, 12, '操场看台捡到宿舍钥匙一串', '其他', '一串钥匙带蓝色卡套，已归还失主。', '东区操场看台', '2026-12-14 17:20:00', NULL, '已归还', 2, NULL, 2, '2026-12-14 18:00:00', '2026-12-14 17:30:00');
+
+-- 19. 失物认领申请（M4）
+INSERT INTO lost_found_claim (id, post_id, user_id, message, status, handled_by, handle_time, created_at) VALUES
+(1, 1, 12, '卡面姓名与学号一致，可以私信核对。', 1, 9, '2026-12-16 18:20:00', '2026-12-16 18:00:00'),
+(2, 2, 3, '绿色挂件是我的，伞骨有一处修补痕迹。', 0, NULL, NULL, '2026-12-16 13:00:00'),
+(3, 4, 10, '蓝色卡套钥匙串是我丢失的，感谢！', 1, 12, '2026-12-14 18:00:00', '2026-12-14 17:50:00');
+
+-- 20. 二手闲置（M4）
+INSERT INTO second_hand (id, user_id, title, category, price, condition_level, description, image, contact_hint, status, reject_reason, handled_by, handle_time, created_at) VALUES
+(1, 8, '高等数学（第七版）上下册', '教材', 15.00, '九成新', '仅用一学期，有少量铅笔笔记，可送到东区宿舍楼下。', NULL, '站内留言，线下自提', 1, NULL, 2, '2026-12-15 10:10:00', '2026-12-15 09:50:00'),
+(2, 9, '蓝牙耳机（白）', '电子', 89.00, '八成新', '使用半年，电池正常，附充电线。', NULL, '站内留言', 1, NULL, 2, '2026-12-15 11:00:00', '2026-12-15 10:30:00'),
+(3, 10, '宿舍护眼台灯', '生活用品', 25.00, '九成新', '三档调光，毕业出清。', NULL, '线下自提', 0, NULL, NULL, NULL, '2026-12-16 21:00:00'),
+(4, 12, '二手自行车', '出行', 180.00, '六成新', '带车锁，刹车刚换过。', NULL, '站内留言', 2, NULL, 2, '2026-12-14 09:00:00', '2026-12-14 08:30:00'),
+(5, 11, '篮球（7号）', '体育', 40.00, '七成新', '气足，适合日常打球。', NULL, '线下自提', 3, NULL, 2, '2026-12-13 09:00:00', '2026-12-13 08:30:00');
+
+-- 21. 校园活动（M4/M5）
+INSERT INTO activity (id, title, type, organizer, start_time, end_time, location, capacity, description, status, created_by, created_at) VALUES
+(1, '数据结构期中串讲', 'LECTURE', '计算机学院学生会', '2026-12-20 19:00:00', '2026-12-20 21:00:00', '图书馆报告厅', 120, '针对树、图与排序查找的期中复习讲座，现场答疑。', 1, 1, '2026-12-15 14:00:00'),
+(2, '校园编程马拉松（24h）', 'CLUB', '计算机协会', '2026-12-22 09:00:00', '2026-12-23 09:00:00', '创新创业中心 2 楼', 60, '三人组队，24 小时完成一个小型 Web 应用，提供餐食。', 1, 1, '2026-12-16 10:00:00'),
+(3, '冬季校园志愿清扫', 'VOLUNTEER', '校青年志愿者协会', '2026-12-21 14:00:00', '2026-12-21 17:00:00', '东区操场集合', 40, '清理操场与绿化带垃圾，计志愿时长 3 小时。', 1, 2, '2026-12-16 11:00:00'),
+(4, '期中备考经验分享会', 'LECTURE', '数学学院学生会', '2026-12-10 19:00:00', '2026-12-10 20:30:00', '教三 201', 80, '高数、线代期中备考经验分享（已结束）。', 2, 1, '2026-12-05 09:00:00');
+
+-- 22. 活动报名（M4）
+INSERT INTO activity_signup (id, activity_id, user_id, status, created_at) VALUES
+(1, 1, 3, 0, '2026-12-16 20:00:00'),
+(2, 1, 8, 0, '2026-12-16 20:10:00'),
+(3, 2, 9, 0, '2026-12-16 21:00:00'),
+(4, 4, 10, 2, '2026-12-08 10:00:00');
+
+-- 23. 公告通知（M5）
+INSERT INTO announcement (id, title, category, content, is_pinned, status, publish_at, created_by, created_at) VALUES
+(1, '关于 2026-2027 学年第一学期期末考试安排的通知', '教务', '期末考试将于 2027 年 1 月 5 日至 1 月 16 日进行，具体科目时间以教务系统为准，请同学们提前做好复习安排。', 1, 1, '2026-12-15 09:00:00', 1, '2026-12-15 08:30:00'),
+(2, '一食堂二楼自选窗口营业时间调整', '后勤', '自 12 月 18 日起，一食堂二楼自选窗口晚餐延长至 20:00，请同学们合理安排就餐时间。', 0, 1, '2026-12-16 10:00:00', 1, '2026-12-16 09:30:00'),
+(3, '「诚信评价月」活动通知', '活动', '12 月 20 日至 12 月 31 日，提交真实凭证并发布优质评价的同学可参与信誉分月度奖励，详情见校内海报。', 0, 1, '2026-12-17 08:00:00', 1, '2026-12-17 07:30:00'),
+(4, '冬季宿舍用电安全提示', '安全', '冬季取暖设备功率较大，请勿在宿舍使用大功率电器，离开宿舍请及时断电。', 0, 1, '2026-12-12 16:00:00', 2, '2026-12-12 15:30:00'),
+(5, '（草稿）校园生活服务平台使用指南', '教务', '待补充：校园智服平台各模块使用说明。', 0, 0, NULL, 1, '2026-12-17 10:00:00');
+
+-- 24. 操作日志补充（生活服务审核 / 榜单快照）
+INSERT INTO operation_log (id, operator_id, action, target_type, target_id, detail, ip, created_at) VALUES
+(7, 2, 'AUDIT_CONTENT', 'LOST_FOUND', 1, '通过失物招领：图书馆三楼捡到校园卡一张', '127.0.0.1', '2026-12-16 16:00:00'),
+(8, 2, 'AUDIT_CONTENT', 'SECOND_HAND', 1, '通过二手闲置：高等数学（第七版）上下册', '127.0.0.1', '2026-12-15 10:10:00'),
+(9, 1, 'RANK_SNAPSHOT', 'RANK', 1, '生成 ALL 周期榜单快照（课程/菜品）', '127.0.0.1', '2026-12-17 02:00:00'),
+(10, 1, 'PUBLISH_ACTIVITY', 'ACTIVITY', 1, '发布活动：数据结构期中串讲', '127.0.0.1', '2026-12-15 14:00:00'),
+(11, 1, 'PUBLISH_ANNOUNCEMENT', 'ANNOUNCEMENT', 1, '发布置顶公告：期末考试安排', '127.0.0.1', '2026-12-15 09:00:00');
 
 -- 完

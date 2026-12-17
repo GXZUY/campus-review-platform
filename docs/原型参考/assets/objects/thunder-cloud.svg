@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" fill="none">
+  <style>
+    .cloud-float { animation: cloudFloat 6.5s ease-in-out infinite; }
+    @keyframes cloudFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+    .bolt-flash { transform-box: fill-box; transform-origin: center; animation: boltFlash 4.4s ease-in-out infinite; }
+    @keyframes boltFlash {
+      0%, 80%, 100% { opacity: 1; transform: none; }
+      82% { opacity: .25; transform: scale(.97); }
+      84% { opacity: 1; }
+      87% { opacity: .35; transform: scale(.985); }
+      89% { opacity: 1; transform: none; }
+    }
+    .glow { animation: glowPulse 5.2s ease-in-out infinite; }
+    @keyframes glowPulse { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+    .rain { animation: rainFall 2.8s linear infinite; opacity: 0; }
+    .rain.r2 { animation-delay: .9s; }
+    .rain.r3 { animation-delay: 1.7s; }
+    .rain.r4 { animation-delay: .45s; }
+    @keyframes rainFall {
+      0% { transform: translateY(-12px); opacity: 0; }
+      18% { opacity: .9; }
+      100% { transform: translateY(48px); opacity: 0; }
+    }
+    .spark { animation: twinkle 3.4s ease-in-out infinite; }
+    .spark.s2 { animation-delay: 1.1s; }
+    .spark.s3 { animation-delay: 2.2s; }
+    @keyframes twinkle { 0%, 100% { opacity: .25; } 45% { opacity: .95; } 60% { opacity: .4; } }
+    .orbit { animation: orbitDrift 14s linear infinite; transform-origin: 180px 250px; }
+    @keyframes orbitDrift { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .cloud-float, .bolt-flash, .glow, .rain, .spark, .orbit { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <radialGradient id="glowGrad" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFE81A" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#FFE81A" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#FFE81A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cloudShade" cx="65.427" cy="79.054" r="29.294" fx="52.312" fy="79.18" gradientTransform="matrix(.0288 -.9996 1.4975 .0432 -54.843 141.038)" gradientUnits="userSpaceOnUse">
+      <stop offset=".193" stop-color="#ffe366"/>
+      <stop offset=".331" stop-color="#eddd82"/>
+      <stop offset=".571" stop-color="#d0d4ad"/>
+      <stop offset=".759" stop-color="#bfcfc7"/>
+      <stop offset=".87" stop-color="#b8cdd1"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse class="glow" cx="180" cy="250" rx="160" ry="128" fill="url(#glowGrad)"/>
+
+  <!-- orbit dashed ring -->
+  <ellipse class="orbit" cx="180" cy="250" rx="138" ry="88" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="1.4" stroke-dasharray="2 9" transform="rotate(-8 180 250)"/>
+
+  <!-- cloud + bolt (Noto Emoji, Apache 2.0) -->
+  <g transform="translate(40 74) scale(2.1875)">
+    <g class="cloud-float">
+      <g class="bolt-flash">
+        <path fill="#feca18" d="M79.83 71.24L57 75.21s-7.6 19.36-8.07 20.67s-.45 3.38 1.62 3.38c2.63 0 15.98-.07 15.98-.07s-3.24 15.63-3.43 17.03s1.31 2.63 2.63 1.22c1.31-1.41 19.51-24.79 20.3-25.93c1.41-2.04.05-3.92-1.55-4.01s-12.32.14-12.32.14z"/>
+        <path fill="#fdb900" d="M73.71 75.04s-5.09 11.26-5.28 11.9c-.56 1.9 1.9 2.67 2.6 1.13c.7-1.55 6.76-14.08 6.76-14.08zM50.83 96.3c1.34-.04 13.1-.07 14.08-.14c1.83-.14 2.11 2.39 0 2.39c-2.19 0-13.73.04-14.43.07c-1.62.08-1.83-2.25.35-2.32"/>
+        <path fill="#ffe36a" d="M59.98 75.96s-6 15.06-6.34 16.19c-1.41 4.72 3.66 4.58 5 1.9c.66-1.33 7.11-14.99 7.39-17.46c.29-2.46-6.05-.63-6.05-.63m2.54 15.2c-.86-.59-1.9-.07-2.53.92s-1.55 2.6-.14 3.45c1.27.76 2.39-.77 2.89-1.48c.48-.7 1.11-1.97-.22-2.89m9.57 3.24c-2.29-.49-3.03 1.41-3.52 3.66s-2.33 9.53-2.67 11.33c-.49 2.53 1.83 2.89 2.82.56c.74-1.74 3.95-9.59 4.36-10.84c.63-1.89 1.33-4.22-.99-4.71"/>
+      </g>
+      <path fill="#e4eaee" d="M107.35 50.2s1.29-34.78-27.45-39C53.01 7.26 48.23 32.6 48.23 32.6s-11.68-2.67-18.02 4.79s-6.48 13.23-6.48 13.23s-17.6-1.69-19.15 12.67s11.54 8.45 11.54 8.45l107.13-4.72s2.95-8.03-4.65-13.73c-4.49-3.37-11.25-3.09-11.25-3.09"/>
+      <path fill="url(#cloudShade)" d="M58.78 55.69c.84-.28 6.05 4.22 19.85 3.8s26.61-7.32 26.61-7.32s-.7 4.93-2.25 7.32s-4.22 5.21-4.22 5.21s7.18 1.69 13.66.84c6.48-.84 11.26-3.94 11.26-3.94s.84 3.24.28 6.34c-.72 3.97-4.22 6.9-7.18 7.32s-29.56 1.76-39.98 2.11c-8.45.29-56.63.68-61.52.14c-5.07-.56-8.87-2.82-10.28-7.18c-1.07-3.31-.56-5.35-.56-5.35s6.36 2.73 11.54 1.83c6.48-1.13 10-6.19 10-6.19s6.34 3.24 15.49 2.11c9.14-1.13 17.3-7.04 17.3-7.04"/>
+    </g>
+  </g>
+
+  <!-- rain drops -->
+  <g stroke="#FFE81A" stroke-width="2.6" stroke-linecap="round">
+    <path class="rain" d="M120 356l-2 12"/>
+    <path class="rain r2" d="M166 372l-2 12"/>
+    <path class="rain r3" d="M214 362l-2 12"/>
+    <path class="rain r4" d="M252 348l-2 12"/>
+  </g>
+
+  <!-- sparks -->
+  <g stroke="#FFE81A" stroke-width="2.2" stroke-linecap="round">
+    <path class="spark" d="M70 196v14M63 203h14"/>
+    <path class="spark s2" d="M294 226v12M288 232h12"/>
+    <path class="spark s3" d="M88 96v10M83 101h10"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle class="spark s2" cx="304" cy="170" r="2.2" opacity=".6"/>
+    <circle class="spark" cx="58" cy="266" r="2" opacity=".5"/>
+    <circle class="spark s3" cx="286" cy="300" r="1.8" opacity=".5"/>
+  </g>
+</svg>
